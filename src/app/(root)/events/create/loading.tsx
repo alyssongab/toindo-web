@@ -20,10 +20,10 @@ const CreateEventLoading = () => {
           repeatType: "mirror",
         }}
       >
-        <FilePenLine className="h-24 w-24 text-green-500" />
+        <FilePenLine className="h-24 w-24 text-blue-500" />
       </motion.div>
       
-      <h2 className="text-2xl font-semibold text-white text-center px-4">
+      <h2 className="text-2xl font-semibold text-gray-800 text-center px-4">
         Preparando a prancheta para a sua grande ideia...
       </h2>
     </div>

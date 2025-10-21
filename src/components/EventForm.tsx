@@ -10,6 +10,7 @@ import { Switch } from "@/components/ui/switch"
 import { Slider } from "@/components/ui/slider"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { CalendarIcon, MapPinIcon, UploadIcon, CheckCircleIcon} from "lucide-react"
 import { PartyPopper, Utensils, Music, TreePalm, Volleyball, Footprints, Palette, Gamepad2, BookOpen, Sparkles } from 'lucide-react';
 
@@ -18,8 +19,6 @@ import { format } from "date-fns"
 import { ptBR } from "date-fns/locale"
 import { cn } from "@/lib/utils"
 import Link from "next/link"
-import DatePicker from "react-datepicker";
-import "react-datepicker/dist/react-datepicker.css";
 import { useState } from "react"
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -65,6 +64,9 @@ export default function EventForm({ userId, type, event, eventId, categories }: 
   const [currentStep, setCurrentStep] = useState(1)
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [newEventId, setNewEventId] = useState<string | null>(null);
+  const [isDateModalOpen, setIsDateModalOpen] = useState(false);
+  const [tempDate, setTempDate] = useState<Date | null>(null);
+  const [tempTime, setTempTime] = useState({ hours: 12, minutes: 0 });
  
 const initialValues = type === 'Update' && event
   ? { 
@@ -103,6 +105,38 @@ const form = useForm<z.infer<typeof eventFormSchema>>({
   const totalSteps = 6
   const progress = currentStep <= 5 ? (currentStep / 5) * 100 : 100
 
+  // Funções para controlar o modal de data
+  const openDateModal = () => {
+    const currentDateTime = form.getValues('startDateTime');
+    if (currentDateTime && currentDateTime instanceof Date && !isNaN(currentDateTime.getTime())) {
+      setTempDate(currentDateTime);
+      setTempTime({ 
+        hours: currentDateTime.getHours(), 
+        minutes: currentDateTime.getMinutes() 
+      });
+    } else {
+      setTempDate(new Date());
+      setTempTime({ hours: 12, minutes: 0 });
+    }
+    setIsDateModalOpen(true);
+  };
+
+  const confirmDate = () => {
+    if (tempDate) {
+      const finalDateTime = new Date(tempDate);
+      finalDateTime.setHours(tempTime.hours, tempTime.minutes, 0, 0);
+      form.setValue('startDateTime', finalDateTime);
+      form.clearErrors('startDateTime');
+    }
+    setIsDateModalOpen(false);
+  };
+
+  const cancelDateSelection = () => {
+    setIsDateModalOpen(false);
+    setTempDate(null);
+    setTempTime({ hours: 12, minutes: 0 });
+  };
+
   const handleNext = async () => {
     let fieldsToValidate: (keyof z.infer<typeof eventFormSchema>)[] = [];
 
@@ -114,19 +148,35 @@ const form = useForm<z.infer<typeof eventFormSchema>>({
       case 5: fieldsToValidate = ['price', 'isFree', 'capacity', 'imageUrl']; break;
     }
 
-    const isValid = await form.trigger(fieldsToValidate);
-
-    // Validação customizada para step 4 (localização)
+    // Validação customizada para step 4 (localização e data)
     if (currentStep === 4) {
+      const startDateTime = form.getValues('startDateTime');
       const locationData = form.getValues('locationData');
+      
+      let hasErrors = false;
+
+      // Validar data
+      if (!startDateTime || !(startDateTime instanceof Date) || isNaN(startDateTime.getTime())) {
+        form.setError('startDateTime', { 
+          type: 'required', 
+          message: 'A data e hora são obrigatórias.' 
+        });
+        hasErrors = true;
+      }
+
+      // Validar localização
       if (!locationData || !locationData.address) {
         form.setError('locationData', { 
           type: 'required', 
           message: 'A localização é obrigatória.' 
         });
-        return;
+        hasErrors = true;
       }
+
+      if (hasErrors) return;
     }
+
+    const isValid = await form.trigger(fieldsToValidate);
 
     if (isValid) {
       const currentValues = form.getValues();
@@ -332,37 +382,118 @@ case 4:
           control={form.control}
           name="startDateTime"
           render={({ field }) => {
-            
             const isValidDate = field.value instanceof Date && !isNaN(field.value.getTime());
 
             return (
               <FormItem>
                 <FormLabel className="text-xs sm:text-sm font-medium mb-2 block">Início do evento</FormLabel>
                 <FormControl>
-                  <div className="w-full relative">
-                    <DatePicker
-                      selected={isValidDate ? field.value : null}
-                      onChange={(date: Date | null) => field.onChange(date)}
-                      showTimeSelect
-                      dateFormat="dd/MM/yyyy - HH:mm"
-                      timeInputLabel="Hora:"
-                      locale={ptBR}
-                      wrapperClassName="w-full"
-                      popperClassName="z-50"
-                      popperPlacement="bottom-start"
-                      customInput={
-                        <Button variant="outline" className={cn(
-                          "w-full justify-start text-left font-normal text-xs sm:text-sm md:text-base h-9 sm:h-10 md:h-12",
+                  <Dialog open={isDateModalOpen} onOpenChange={setIsDateModalOpen}>
+                    <DialogTrigger asChild>
+                      <Button 
+                        type="button"
+                        variant="outline" 
+                        onClick={openDateModal}
+                        className={cn(
+                          "w-full justify-start text-left font-normal text-xs sm:text-sm md:text-base h-10 sm:h-11 md:h-12 px-3",
                           !isValidDate && "text-muted-foreground"
-                        )}>
-                          <CalendarIcon className="mr-2 h-3 w-3 sm:h-4 sm:w-4 flex-shrink-0" />
-                          <span className="truncate">
-                            {isValidDate ? format(field.value, "PPP 'às' HH:mm", { locale: ptBR }) : "Selecione data e hora"}
-                          </span>
+                        )}
+                      >
+                        <CalendarIcon className="mr-2 h-3 w-3 sm:h-4 sm:w-4 flex-shrink-0" />
+                        <span className="truncate flex-1">
+                          {isValidDate ? format(field.value, "dd/MM/yyyy 'às' HH:mm", { locale: ptBR }) : "Selecione data e hora"}
+                        </span>
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent className="sm:max-w-[425px] max-h-[80vh] overflow-y-auto">
+                      <DialogHeader>
+                        <DialogTitle>Selecionar Data e Hora</DialogTitle>
+                      </DialogHeader>
+                      <div className="grid gap-4 py-4">
+                        {/* Seletor de Data */}
+                        <div className="space-y-2">
+                          <label className="text-sm font-medium">Data</label>
+                          <input
+                            type="date"
+                            value={tempDate ? format(tempDate, 'yyyy-MM-dd') : ''}
+                            min={format(new Date(), 'yyyy-MM-dd')}
+                            onChange={(e) => {
+                              if (e.target.value) {
+                                setTempDate(new Date(e.target.value));
+                              }
+                            }}
+                            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                          />
+                        </div>
+                        
+                        {/* Seletor de Hora */}
+                        <div className="space-y-2">
+                          <label className="text-sm font-medium">Hora</label>
+                          <div className="flex items-center gap-2">
+                            <input
+                              type="number"
+                              min="0"
+                              max="23"
+                              value={tempTime.hours}
+                              onChange={(e) => {
+                                const hours = parseInt(e.target.value) || 0;
+                                if (hours >= 0 && hours <= 23) {
+                                  setTempTime(prev => ({ ...prev, hours }));
+                                }
+                              }}
+                              placeholder="HH"
+                              className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-center"
+                            />
+                            <span className="text-lg font-medium">:</span>
+                            <input
+                              type="number"
+                              min="0"
+                              max="59"
+                              value={tempTime.minutes}
+                              onChange={(e) => {
+                                const minutes = parseInt(e.target.value) || 0;
+                                if (minutes >= 0 && minutes <= 59) {
+                                  setTempTime(prev => ({ ...prev, minutes }));
+                                }
+                              }}
+                              placeholder="MM"
+                              className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-center"
+                            />
+                          </div>
+                          <p className="text-xs text-gray-500">
+                            Formato 24h: 00-23 para horas, 00-59 para minutos
+                          </p>
+                        </div>
+
+                        {/* Preview da data selecionada */}
+                        {tempDate && (
+                          <div className="p-3 bg-blue-50 rounded-md">
+                            <p className="text-sm text-blue-800">
+                              <strong>Data selecionada:</strong> {format(tempDate, "dd/MM/yyyy", { locale: ptBR })} às {tempTime.hours.toString().padStart(2, '0')}:{tempTime.minutes.toString().padStart(2, '0')}
+                            </p>
+                          </div>
+                        )}
+                      </div>
+                      
+                      {/* Botões do Modal */}
+                      <div className="flex justify-end gap-2">
+                        <Button 
+                          type="button" 
+                          variant="outline" 
+                          onClick={cancelDateSelection}
+                        >
+                          Cancelar
                         </Button>
-                      }
-                    />
-                  </div>
+                        <Button 
+                          type="button" 
+                          onClick={confirmDate}
+                          disabled={!tempDate}
+                        >
+                          Confirmar
+                        </Button>
+                      </div>
+                    </DialogContent>
+                  </Dialog>
                 </FormControl>
                 <FormMessage className="pt-1" />
               </FormItem>
@@ -541,7 +672,7 @@ case 6:
   }
 return (
   <Form {...form}>
-    <div className="min-h-screen -mt-8 sm:-mt-12 bg-dark-2 p-3 sm:p-4 md:p-6 overflow-x-hidden">
+    <div className="min-h-screen -mt-8 sm:-mt-12 bg-slate-50 p-3 sm:p-4 md:p-6 overflow-x-hidden">
       <div className="max-w-2xl p-4 sm:p-6 md:p-8 lg:p-12 xl:p-16 mx-auto rounded-2xl sm:rounded-3xl bg-green-500 overflow-hidden">
         {currentStep <= 5 && (
           <div className="mb-6 sm:mb-8">
@@ -549,7 +680,18 @@ return (
               <h1 className="text-lg sm:text-xl md:text-2xl font-bold text-slate-50">
                 {type === 'Create' ? 'Criar Evento' : 'Atualizar Evento'}
               </h1>
-              <span className="text-xs sm:text-sm text-white">Passo {currentStep} de 5</span>
+              <div className="flex items-center gap-2 sm:gap-3">
+                <span className="text-xs sm:text-sm text-white">Passo {currentStep} de 5</span>
+                <Link href={type === 'Create' ? '/home' : `/events/${eventId}`}>
+                  <Button 
+                    variant="outline" 
+                    size="sm"
+                    className="bg-white/10 text-white border-white/20 hover:bg-white/20 text-xs sm:text-sm px-2 sm:px-3 py-1"
+                  >
+                    Cancelar
+                  </Button>
+                </Link>
+              </div>
             </div>
             <Progress value={progress} className="h-1.5 sm:h-2" />
           </div>

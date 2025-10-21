@@ -52,7 +52,7 @@ export const OrganizerEventView = ({
 
   return (
     <>
-      <section className="bg-dark-1 rounded-3xl p-10 text-white bg-dotted-pattern bg-contain">
+      <section className="bg-white rounded-3xl p-10 text-gray-800 shadow-lg border border-gray-200">
         <div className="container -mt-4 mx-auto px-4 py-8 md:py-12">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 md:gap-12">
 
@@ -64,11 +64,11 @@ export const OrganizerEventView = ({
               {/* --- Cabeçalho --- */}
                <div>
                 <p className={`font-bold text-xl ${eventStatus.color}`}>{eventStatus.text}</p>
-                <h1 className="text-4xl md:text-5xl font-bold text-white mt-2">{event.title}</h1>
-                <p className="flex items-center gap-2 text-lg text-gray-300 mt-4">
+                <h1 className="text-4xl md:text-5xl font-bold text-gray-800 mt-2">{event.title}</h1>
+                <p className="flex items-center gap-2 text-lg text-gray-600 mt-4">
                   Por 
                   <span className="flex items-center gap-1 font-bold">
-                    <Crown className="h-5 w-5 text-yellow-400" />
+                    <Crown className="h-5 w-5 text-yellow-500" />
                     {formatOrganizerName(event.organizer.name)}
                   </span>
                 </p>
@@ -76,10 +76,10 @@ export const OrganizerEventView = ({
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   {/* Bloco de Data */}
-                  <div className="bg-gray-800 p-4 rounded-lg space-y-2 border border-gray-700 flex flex-col">
-                      <CalendarDays className="h-8 w-8 text-yellow-500" />
-                      <h4 className="font-bold text-white">Data e Horário</h4>
-                      <p className="text-sm text-gray-300">{formatFullDateTime(event.startDateTime)}</p>
+                  <div className="bg-gray-50 p-4 rounded-lg space-y-2 border border-gray-200 flex flex-col">
+                      <CalendarDays className="h-8 w-8 text-blue-500" />
+                      <h4 className="font-bold text-gray-800">Data e Horário</h4>
+                      <p className="text-sm text-gray-600">{formatFullDateTime(event.startDateTime)}</p>
                   </div>
                   {/* Bloco de Localização */}
                   <a 
@@ -90,15 +90,15 @@ export const OrganizerEventView = ({
                     } 
                     target="_blank" 
                     rel="noopener noreferrer" 
-                    className="bg-gray-800 p-4 rounded-lg space-y-2 border border-gray-700 hover:border-yellow-500 transition-colors flex flex-col"
+                    className="bg-gray-50 p-4 rounded-lg space-y-2 border border-gray-200 hover:border-blue-500 transition-colors flex flex-col"
                   >
-                      <MapPin className="h-8 w-8 text-yellow-500" />
-                      <h4 className="font-bold text-white flex items-center gap-1.5">Localização <ExternalLink className="h-3 w-3" /></h4>
-                      <p className="text-sm text-gray-300">
+                      <MapPin className="h-8 w-8 text-blue-500" />
+                      <h4 className="font-bold text-gray-800 flex items-center gap-1.5">Localização <ExternalLink className="h-3 w-3" /></h4>
+                      <p className="text-sm text-gray-600">
                         {event.locationData?.address || event.location || 'Online'}
                       </p>
                       {event.locationData?.addressComponents && (
-                        <p className="text-xs text-gray-400">
+                        <p className="text-xs text-gray-500">
                           {[
                             event.locationData.addressComponents.city,
                             event.locationData.addressComponents.state
@@ -107,22 +107,22 @@ export const OrganizerEventView = ({
                       )}
                   </a>
                   {/* Bloco de Custo */}
-                  <div className="bg-gray-800 p-4 rounded-lg space-y-2 border border-gray-700 flex flex-col">
-                      <Ticket className="h-8 w-8 text-yellow-500" />
-                      <h4 className="font-bold text-white">Custo</h4>
-                      <p className="text-sm text-gray-300">{event.isFree ? 'Gratuito' : `R$${event.price}`}</p>
+                  <div className="bg-gray-50 p-4 rounded-lg space-y-2 border border-gray-200 flex flex-col">
+                      <Ticket className="h-8 w-8 text-blue-500" />
+                      <h4 className="font-bold text-gray-800">Custo</h4>
+                      <p className="text-sm text-gray-600">{event.isFree ? 'Gratuito' : `R$${event.price}`}</p>
                   </div>
               </div>
 
             {/* Bloco de Sobre o evento */}
               <div className="space-y-4">
-                <div className="flex items-center gap-4">
-                  <h2 className="text-2xl font-semibold text-white">Sobre o evento</h2>
-                  <div className="text-sm font-semibold rounded-full bg-gray-700 px-4 py-1.5 text-gray-300 whitespace-nowrap">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-4">
+                  <h2 className="text-2xl font-semibold text-gray-800">Sobre o evento</h2>
+                  <div className="text-sm font-semibold rounded-full bg-blue-100 px-4 py-1.5 text-blue-700 whitespace-nowrap text-center w-fit">
                     {event.category.name}
                   </div>
                 </div>
-                <p className="text-gray-300 leading-relaxed">{event.description}</p>
+                <p className="text-gray-600 leading-relaxed">{event.description}</p>
               </div>
             </div>
 
@@ -164,7 +164,7 @@ export const OrganizerEventView = ({
 
       {/* --- Seção de Eventos Relacionados --- */}
       <section className="wrapper my-8 flex flex-col gap-8 md:gap-12">
-        <h2 className="text-3xl font-bold text-white">Eventos Relacionados</h2>
+        <h2 className="text-3xl font-bold text-gray-800">Eventos Relacionados</h2>
         <Collection 
           data={relatedEvents?.data}
           emptyTitle="Nenhum evento relacionado encontrado"
