@@ -6,11 +6,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { Loader } from "lucide-react";
+import Navbar from "@/components/Navbar";
 
 const FullScreenLoader = () => (
-  <div className="fixed inset-0 z-50 flex h-screen w-screen flex-col items-center justify-center bg-gray-900 px-4">
+  <div className="fixed inset-0 z-50 flex h-screen w-screen flex-col items-center justify-center bg-slate-50 px-4">
     <Loader className="h-8 w-8 sm:h-10 sm:w-10 md:h-12 md:w-12 animate-spin text-azul-2" />
-    <p className="mt-4 text-center text-sm sm:text-base md:text-lg font-semibold text-white">
+    <p className="mt-4 text-center text-sm sm:text-base md:text-lg font-semibold ">
       Ajustando a rota para sua próxima aventura...
     </p>
   </div>
@@ -25,13 +26,14 @@ const Home = () => {
 
   return (
     <>
-      <section className="bg-primary-50 bg-[url(/dotted-pattern.png)] bg-contain py-6 sm:py-8 md:py-12 lg:py-16 xl:py-20 lg:px-12">
-        <div className="wrapper grid grid-cols-1 gap-6 sm:gap-8 px-3 sm:px-4 md:px-6 lg:px-8 pt-12 sm:pt-16 md:pt-20 md:grid-cols-2 lg:gap-12 xl:gap-16 2xl:gap-0">
+      <Navbar />
+      <section className="bg-slate-50 bg-[url(/dotted-pattern.png)] bg-contain py-6 sm:py-8 md:py-12 lg:px-12">
+        <div className="wrapper grid grid-cols-1 gap-6 sm:gap-8 px-3 sm:px-4 md:px-6 lg:px-8 md:grid-cols-2 lg:gap-12 xl:gap-16 2xl:gap-0">
           <div className="flex flex-col justify-center gap-4 sm:gap-6 md:gap-8 text-center md:text-left">
-            <h1 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl xl:text-5xl 2xl:text-6xl font-bold leading-tight text-slate-50">
+            <h1 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl xl:text-5xl 2xl:text-6xl font-bold leading-tight text-slate-700">
               Organize, conecte, divirta-se: seus momentos, nossa plataforma!
             </h1>
-            <p className="text-sm sm:text-base md:text-lg lg:text-xl xl:text-2xl text-slate-400 leading-relaxed">
+            <p className="text-sm sm:text-base md:text-lg lg:text-xl xl:text-2xl text-slate-500 leading-relaxed">
               Faça a sua comunidade vibrar. Marque eventos casuais, conecte-se com outras pessoas e una aqueles com interesse em comum.
             </p>
             
@@ -54,7 +56,7 @@ const Home = () => {
             </nav>
           </div>
 
-          <div className="flex justify-center items-center mt-6 sm:mt-8 md:mt-0">
+          <div className="flex justify-center items-center mt-3 sm:mt-8 md:mt-0">
             <Image 
               src="/hero.png"
               alt="hero"

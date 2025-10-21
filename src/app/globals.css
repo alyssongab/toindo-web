@@ -5,6 +5,23 @@ html, body, :root{
   height:100%;
 }
 
+/* Responsive navbar height variable to offset fixed Navbar */
+:root {
+  --nav-h: 48px; /* base (<=640px): 32px logo + 16px padding */
+}
+@media (min-width: 640px) { /* sm */
+  :root { --nav-h: 56px; }
+}
+@media (min-width: 768px) { /* md */
+  :root { --nav-h: 64px; }
+}
+@media (min-width: 1024px) { /* lg */
+  :root { --nav-h: 80px; }
+}
+@media (min-width: 1280px) { /* xl */
+  :root { --nav-h: 88px; }
+}
+
 @layer utilities {
   .flex-center {
     @apply flex justify-center items-center;
@@ -35,7 +52,7 @@ html, body, :root{
   --color-dark-1: #1C1F2E;
   --color-dark-2: #161925;
   --color-azul-1: #0E78F9;
-  --color-azul-2: #00c1c5;
+  --color-azul-2: #00C1C4;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);

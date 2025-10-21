@@ -5,34 +5,82 @@ import Link from 'next/link';
 import MobileNav from './MobileNav';
 import UserButton from '@/components/User-button';
 import {SessionProvider} from "next-auth/react"
+import { Button } from './ui/button';
 
 const Navbar = () => {
-  return (
-    <nav className="flex-between fixed z-50 w-full bg-dark-1 px-4 sm:px-6 lg:px-10 py-2 lg:py-3">
-      <Link href="/" className="flex items-center gap-1">
-        <Image
-          src="/icons/logo.png"
-          width={60}
-          height={60}
-          alt="Logo"
-          className="w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12 lg:w-14 lg:h-14 xl:w-16 xl:h-16 object-contain"
-        />
-        <span className="hidden sm:block text-white font-bold text-lg md:text-xl lg:text-2xl ml-2">
-          TôIndo
-        </span>
-      </Link>
-      <div className="flex-between gap-3 sm:gap-5">
+  // return (
+  //   <nav className="flex-between z-50 sticky top-0 w-full bg-slate-100 px-4 sm:px-6 lg:px-8 py-2 lg:py-3">
+  //     <Link href="/" className="flex items-center gap-1">
+  //       <Image
+  //         src="/icons/logo.png"
+  //         width={40}
+  //         height={40}
+  //         alt="Logo"
+  //         className="w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12 lg:w-14 lg:h-14 xl:w-16 xl:h-16 object-contain"
+  //       />
+  //       <span className="hidden sm:block text-azul-2 font-bold text-lg md:text-xl lg:text-2xl ml-2">
+  //         TôIndo
+  //       </span>
+  //     </Link>
+  //     <div className="flex-between gap-3 sm:gap-5">
         
-       <SessionProvider>
-         <UserButton />
-       </SessionProvider>
+  //      <SessionProvider>
+  //        <UserButton />
+  //      </SessionProvider>
       
-        <MobileNav />
+  //       <MobileNav />
+  //     </div>
+  //   </nav>
+  // );
+  return (
+    <nav className="sticky top-0 z-50 w-full border-b border-border/40 bg-slate-50">
+      <div className="container mx-auto px-4">
+        <div className='flex h-16 items-center justify-between'>
+          {/* Logo */}
+          <Link href="/" className="flex items-center gap-1">
+            <Image
+              src="/icons/logo.png"
+              width={40}
+              height={40}
+              alt="Logo"
+              className="w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12 lg:w-14 lg:h-14 xl:w-16 xl:h-16 object-contain"
+            />
+            <span className="hidden sm:block text-azul-2 font-bold text-lg md:text-xl lg:text-2xl ml-2">
+              TôIndo
+            </span>
+          </Link>
+
+          {/* nav e auth para desktop (md pra cima) */}
+          <div className="hidden md:flex md:items-center md:gap-8">
+            {/* Links de navegação */}
+            <a href="/" className="text-sm font-medium text-foreground/80 hover:text-foreground transition-colors">
+              Home
+            </a>
+            <a href="#" className="text-sm font-medium text-foreground/80 hover:text-foreground transition-colors">
+              Sobre
+            </a>
+            <a href="#" className="text-sm font-medium text-foreground/80 hover:text-foreground transition-colors">
+              Contato
+            </a>
+            
+            {/* botao usuario para desktop */}
+            <SessionProvider>
+              <UserButton />
+            </SessionProvider>
+          </div>
+
+          {/* menu e auth para mobile */}
+          <div className="flex items-center gap-4 md:hidden">
+            <SessionProvider>
+              <UserButton />
+            </SessionProvider>
+            <MobileNav />
+          </div>
+
+        </div>
       </div>
     </nav>
-
-
-  );
+  )
 };
 
 export default Navbar;
