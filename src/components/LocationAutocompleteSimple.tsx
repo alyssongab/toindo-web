@@ -233,7 +233,7 @@ export const LocationAutocomplete: React.FC<LocationAutocompleteProps> = ({
           className={cn("pl-8 sm:pl-10", className)}
         />
       </div>
-      {getStatusMessage()}
+      {/* {getStatusMessage()} */}
     </div>
   );
 };
