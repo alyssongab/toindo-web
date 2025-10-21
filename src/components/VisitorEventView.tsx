@@ -92,7 +92,7 @@ export const VisitorEventView = ({
 
   return (
     <>
-      <section className="bg-dark-1 rounded-3xl p-10 text-white bg-dotted-pattern bg-contain">
+      <section className="bg-white rounded-3xl p-10 text-gray-800 shadow-lg border border-gray-200">
         <div className="container -mt-4 mx-auto px-4 py-8 md:py-12">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 md:gap-12">
 
@@ -104,11 +104,11 @@ export const VisitorEventView = ({
               {/* --- Cabeçalho --- */}
                <div>
                 <p className={`font-bold text-xl ${eventStatus.color}`}>{eventStatus.text}</p>
-                <h1 className="text-4xl md:text-5xl font-bold text-white mt-2">{event.title}</h1>
-                <p className="flex items-center gap-2 text-lg text-gray-300 mt-4">
+                <h1 className="text-4xl md:text-5xl font-bold text-gray-800 mt-2">{event.title}</h1>
+                <p className="flex items-center gap-2 text-lg text-gray-600 mt-4">
                   Por 
                   <span className="flex items-center gap-1 font-bold">
-                    <Crown className="h-5 w-5 text-yellow-400" />
+                    <Crown className="h-5 w-5 text-yellow-500" />
                     {formatOrganizerName(event.organizer.name)}
                   </span>
                 </p>
@@ -116,33 +116,33 @@ export const VisitorEventView = ({
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   {/* Bloco de Data */}
-                  <div className="bg-gray-800 p-4 rounded-lg space-y-2 border border-gray-700 flex flex-col">
-                      <CalendarDays className="h-8 w-8 text-yellow-500" />
-                      <h4 className="font-bold text-white">Data e Horário</h4>
-                      <p className="text-sm text-gray-300">{formatFullDateTime(event.startDateTime)}</p>
+                  <div className="bg-gray-50 p-4 rounded-lg space-y-2 border border-gray-200 flex flex-col">
+                      <CalendarDays className="h-8 w-8 text-blue-500" />
+                      <h4 className="font-bold text-gray-800">Data e Horário</h4>
+                      <p className="text-sm text-gray-600">{formatFullDateTime(event.startDateTime)}</p>
                   </div>
                   {/* Bloco de Localização */}
-                  <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(event.location || '')}`} target="_blank" rel="noopener noreferrer" className="bg-gray-800 p-4 rounded-lg space-y-2 border border-gray-700 hover:border-yellow-500 transition-colors flex flex-col">
-                      <MapPin className="h-8 w-8 text-yellow-500" />
-                      <h4 className="font-bold text-white flex items-center gap-1.5">Localização <ExternalLink className="h-3 w-3" /></h4>
-                      <p className="text-sm text-gray-300">{event.location || 'Online'}</p>
+                  <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(event.location || '')}`} target="_blank" rel="noopener noreferrer" className="bg-gray-50 p-4 rounded-lg space-y-2 border border-gray-200 hover:border-blue-500 transition-colors flex flex-col">
+                      <MapPin className="h-8 w-8 text-blue-500" />
+                      <h4 className="font-bold text-gray-800 flex items-center gap-1.5">Localização <ExternalLink className="h-3 w-3" /></h4>
+                      <p className="text-sm text-gray-600">{event.location || 'Online'}</p>
                   </a>
                   {/* Bloco de Custo */}
-                  <div className="bg-gray-800 p-4 rounded-lg space-y-2 border border-gray-700 flex flex-col">
-                      <Ticket className="h-8 w-8 text-yellow-500" />
-                      <h4 className="font-bold text-white">Custo</h4>
-                      <p className="text-sm text-gray-300">{event.isFree ? 'Gratuito' : `R$${event.price}`}</p>
+                  <div className="bg-gray-50 p-4 rounded-lg space-y-2 border border-gray-200 flex flex-col">
+                      <Ticket className="h-8 w-8 text-blue-500" />
+                      <h4 className="font-bold text-gray-800">Custo</h4>
+                      <p className="text-sm text-gray-600">{event.isFree ? 'Gratuito' : `R$${event.price}`}</p>
                   </div>
               </div>
 
               <div className="space-y-4">
-                <div className="flex items-center gap-4">
-                  <h2 className="text-2xl font-semibold text-white">Sobre o evento</h2>
-                  <div className="text-sm font-semibold rounded-full bg-gray-700 px-4 py-1.5 text-gray-300 whitespace-nowrap">
+                <div className="flex flex-col items-center gap-4">
+                  <h2 className="text-2xl font-semibold text-gray-800">Sobre o evento</h2>
+                  <div className="text-sm font-semibold rounded-full bg-blue-100 px-4 py-1.5 text-blue-700 whitespace-nowrap">
                     {event.category.name}
                   </div>
                 </div>
-                <p className="text-gray-300 leading-relaxed">{event.description}</p>
+                <p className="text-gray-600 leading-relaxed">{event.description}</p>
               </div>
             </div>
 
@@ -153,12 +153,12 @@ export const VisitorEventView = ({
 
                 {invitation && invitationStatus === 'pending' ? (
                   // Se for um CONVIDADO com um convite pendente, mostra o card de convite
-                  <Card className="bg-gray-800 border-yellow-500 rounded-2xl">
+                  <Card className="bg-white border-blue-500 rounded-2xl shadow-lg">
                     <CardHeader>
-                      <CardTitle className="text-lg text-white">Você foi convidado(a)!</CardTitle>
+                      <CardTitle className="text-lg text-gray-800">Você foi convidado(a)!</CardTitle>
                     </CardHeader>
                     <CardContent className="flex flex-col gap-4">
-                      <p className="text-sm text-gray-300">
+                      <p className="text-sm text-gray-600">
                         {formatOrganizerName(invitation.event.organizer.name)} te convidou para este evento.
                       </p>
                       <div className="flex flex-col gap-3">
@@ -175,12 +175,12 @@ export const VisitorEventView = ({
                   // Se for a VISÃO NORMAL (usuário logado, visitante comum, ou convite já respondido)
                   <>
                     {invitationStatus === 'accepted' ? (
-                      <div className="flex items-center justify-center gap-2 p-4 rounded-xl bg-green-900/50 border border-green-500 text-green-400 font-bold">
+                      <div className="flex items-center justify-center gap-2 p-4 rounded-xl bg-green-50 border border-green-300 text-green-700 font-bold">
                         <Check className="h-5 w-5" />
                         <span>Convite Aceito!</span>
                       </div>
                     ) : invitationStatus === 'denied' ? (
-                      <div className="flex items-center justify-center gap-2 p-4 rounded-xl bg-red-900/50 border border-red-500 text-red-400 font-bold">
+                      <div className="flex items-center justify-center gap-2 p-4 rounded-xl bg-red-50 border border-red-300 text-red-700 font-bold">
                         <XCircle className="h-5 w-5" />
                         <span>Convite Recusado</span>
                       </div>
@@ -193,15 +193,15 @@ export const VisitorEventView = ({
 
 
                 {hasCapacity && (
-                  <Card className="bg-gray-800 border-gray-700 rounded-2xl">
+                  <Card className="bg-white border-gray-200 rounded-2xl shadow-lg">
                     <CardHeader>
-                      <CardTitle className="text-lg text-white">
+                      <CardTitle className="text-lg text-gray-800">
                         Participantes: {participantCount} / {capacity}
                       </CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-4">
-                      <Progress value={attendancePercentage} className="h-2 bg-gray-700 [&>*]:bg-yellow-500" />
-                      <p className="text-sm text-gray-400">Junte-se a outros participantes e faça parte deste evento!</p>
+                      <Progress value={attendancePercentage} className="h-2 bg-gray-200 [&>*]:bg-blue-500" />
+                      <p className="text-sm text-gray-600">Junte-se a outros participantes e faça parte deste evento!</p>
                     </CardContent>
                   </Card>
                 )}
@@ -214,7 +214,7 @@ export const VisitorEventView = ({
       {/* Seção de Eventos Relacionados */}
       {!invitation && (
         <section className="wrapper my-8 flex flex-col gap-8 md:gap-12">
-          <h2 className="text-3xl font-bold text-white">Eventos Relacionados</h2>
+          <h2 className="text-3xl font-bold text-gray-800">Eventos Relacionados</h2>
           <Collection data={relatedEvents?.data} emptyTitle="Nenhum evento relacionado encontrado" emptyStateSubtext="Verifique novamente mais tarde" collectionType="All_Events" limit={3} page={currentPage as string} totalPages={relatedEvents?.totalPages} />
         </section>
       )}

@@ -21,10 +21,10 @@ const FunnyEventLoading = () => {
           repeatType: "mirror",   // Faz a animação ir e voltar suavemente
         }}
       >
-        <Search className="h-24 w-24 text-yellow-500" />
+        <Search className="h-24 w-24 text-blue-500" />
       </motion.div>
       
-      <h2 className="text-2xl font-semibold text-white">
+      <h2 className="text-2xl font-semibold text-gray-800">
         Procurando o evento...
       </h2>
     </div>

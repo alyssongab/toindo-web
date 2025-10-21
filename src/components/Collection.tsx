@@ -52,9 +52,9 @@ const Collection = ({
           )}
         </div>
       ) : (
-        <div className="flex-center wrapper min-h-[200px] w-full flex-col gap-3 rounded-[14px] bg-gray-800 py-28 text-center">
-          <h3 className="text-2xl font-bold text-white md:text-3xl">{emptyTitle}</h3>
-          <p className="text-base text-white">{emptyStateSubtext}</p>
+        <div className="flex-center wrapper min-h-[200px] w-full flex-col gap-3 rounded-[14px] bg-slate-50 py-28 text-center">
+          <h3 className="text-2xl font-bold md:text-3xl">{emptyTitle}</h3>
+          <p className="text-base">{emptyStateSubtext}</p>
         </div>
       )} 
     </>

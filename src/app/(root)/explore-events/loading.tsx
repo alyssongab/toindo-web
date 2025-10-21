@@ -1,6 +1,6 @@
 // Um componente para o card "fantasma"
 const SkeletonCard = () => (
-  <div className="flex flex-col gap-4 w-full p-4 bg-gray-800 rounded-lg">
+  <div className="flex flex-col gap-4 w-full p-4 bg-white rounded-lg">
     {/* Placeholder para a imagem */}
     <div className="skeleton h-48 w-full rounded-md"></div>
     <div className="flex flex-col gap-2">
@@ -16,7 +16,7 @@ const SkeletonCard = () => (
 export default function Loading() {
   return (
     <section className="wrapper my-0 flex flex-col gap-8 md:gap-12">
-      <h1 className="text-3xl font-bold text-white">Carregando Eventos...</h1>
+      <h1 className="text-3xl font-bold text-gray-800">Carregando Eventos...</h1>
 
       {/* Placeholders para os filtros */}
       <div className="flex w-full flex-col gap-5 md:flex-row">

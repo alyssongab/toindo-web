@@ -26,7 +26,7 @@ export default async function Home({ searchParams }: SearchParamProps) {
   return (
     <>
       <section id="events" className="wrapper my-0 px-4 sm:px-6 lg:px-8 flex flex-col gap-6 sm:gap-8 md:gap-12">
-        <h1 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold text-white text-center sm:text-left">
+        <h1 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold text-center sm:text-left">
           Eventos Disponíveis
         </h1>
 

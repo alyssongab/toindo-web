@@ -2,18 +2,18 @@
 
 export const sidebarLinks = [
   {
-    imgURL: '/icons/home.png',
+    imgURL: '/icons/home-svgrepo-com.svg',
     route: '/home',
     label: 'Home',
   },
 
   {
-    imgURL: '/icons/event.png',
+    imgURL: '/icons/calendar-search-svgrepo-com.svg',
     route: '/explore-events',
     label: 'Explorar eventos',
   },
   {
-    imgURL: '/icons/folder.png',
+    imgURL: '/icons/folder-svgrepo-com.svg',
     route: '/my-events',
     label: 'Meus eventos',
   },

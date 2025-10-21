@@ -32,16 +32,13 @@ export default function RootLayout({
   return (
     <html lang="pt-BR">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} bg-dark-2 antialiased min-h-screen`}
+        className={`${geistSans.variable} ${geistMono.variable} bg-slate-50 antialiased min-h-screen`}
       >
-        <div className="sticky top-0 z-50">
-          <Navbar/>
-        </div>
         <Toaster />
         <AuthProvider>
-          <div className="min-h-screen">
+          <main className="min-h-screen">
             {children}
-          </div>
+          </main>
         </AuthProvider>
       </body>
     </html>
