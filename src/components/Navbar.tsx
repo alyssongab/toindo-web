@@ -53,15 +53,15 @@ const Navbar = () => {
           {/* nav e auth para desktop (md pra cima) */}
           <div className="hidden md:flex md:items-center md:gap-8">
             {/* Links de navegação */}
-            <a href="/" className="text-sm font-medium text-foreground/80 hover:text-foreground transition-colors">
+            <Link href="/" className="text-sm font-medium text-foreground/80 hover:text-foreground transition-colors">
               Home
-            </a>
-            <a href="#" className="text-sm font-medium text-foreground/80 hover:text-foreground transition-colors">
+            </Link>
+            <Link href="#" className="text-sm font-medium text-foreground/80 hover:text-foreground transition-colors">
               Sobre
-            </a>
-            <a href="#" className="text-sm font-medium text-foreground/80 hover:text-foreground transition-colors">
+            </Link>
+            <Link href="#" className="text-sm font-medium text-foreground/80 hover:text-foreground transition-colors">
               Contato
-            </a>
+            </Link>
             
             {/* botao usuario para desktop */}
             <SessionProvider>
