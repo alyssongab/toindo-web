@@ -44,7 +44,7 @@ const UserButton = () => {
                 </AvatarFallback>
               </Avatar>
               {/* Mostrar nome apenas em telas médias e maiores */}
-              <span className="hidden md:block text-xs sm:text-sm lg:text-base font-semibold whitespace-nowrap">
+              <span className="hidden md:block text-xs sm:text-sm font-semibold whitespace-nowrap">
                 Olá, {firstName || "Usuário"}
               </span>
             </div>

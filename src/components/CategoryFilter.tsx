@@ -44,16 +44,16 @@ const CategoryFilter = () => {
   return (
     <div className="flex items-center gap-3 filter-container"> 
       <Select onValueChange={(value: string) => onSelectCategory(value)} value={selectedCategory || ''}>
-        <SelectTrigger className="w-[280px] rounded-full px-4 bg-gray-800 border-gray-700 text-gray-300 focus:ring-emerald-500 filter-trigger-button">
+        <SelectTrigger className="w-[280px] rounded-full px-4 bg-white border-gray-300 text-gray-700 focus:ring-blue-500 filter-trigger-button shadow-sm">
           <SelectValue placeholder="Categoria" />
         </SelectTrigger>
-        <SelectContent className="bg-gray-800 border-gray-700 text-gray-300">
-          <SelectItem value="All" className="select-item p-regular-14 focus:bg-gray-700">Todos</SelectItem>
+        <SelectContent className="bg-white border-gray-200 text-gray-700 shadow-lg">
+          <SelectItem value="All" className="select-item p-regular-14 focus:bg-gray-100 hover:bg-gray-50">Todos</SelectItem>
           {categories.map((category) => (
             <SelectItem 
               value={category.name} 
               key={category._id} 
-              className="select-item p-regular-14 focus:bg-gray-700"
+              className="select-item p-regular-14 focus:bg-gray-100 hover:bg-gray-50"
             >
               {category.name}
             </SelectItem>
@@ -64,10 +64,10 @@ const CategoryFilter = () => {
       {selectedCategory && (
         <button 
           onClick={() => onSelectCategory('All')} 
-          className="p-3 rounded-full bg-gray-800 hover:bg-gray-700"
+          className="p-3 rounded-full bg-white hover:bg-gray-50 border border-gray-300 shadow-sm"
           aria-label="Limpar filtro de categoria"
         >
-          <X className="h-7 w-7 text-gray-400" />
+          <X className="h-7 w-7 text-gray-600 hover:text-gray-800" />
         </button>
       )}
     </div>
