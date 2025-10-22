@@ -419,7 +419,9 @@ case 4:
                             min={format(new Date(), 'yyyy-MM-dd')}
                             onChange={(e) => {
                               if (e.target.value) {
-                                setTempDate(new Date(e.target.value));
+                                // Fix para evitar problema de timezone - criar data localmente
+                                const [year, month, day] = e.target.value.split('-').map(Number);
+                                setTempDate(new Date(year, month - 1, day));
                               }
                             }}
                             className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
