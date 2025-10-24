@@ -34,16 +34,17 @@ const Navbar = () => {
   // );
   return (
     <nav className="sticky top-0 z-50 w-full border-b border-border/40 bg-neutral-100">
-      <div className="container mx-auto px-4">
+      <div className="mx-auto px-4">
         <div className='flex h-16 items-center justify-between'>
           {/* Logo */}
           <Link href="/" className="flex items-center gap-1">
             <Image
               src="/icons/logo.png"
-              width={30}
-              height={30}
+              width={56}  // Tamanho base para o Next.js
+              height={56}
               alt="Logo"
-              className="w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12 lg:w-14 lg:h-14 xl:w-16 xl:h-16 object-contain"
+              priority    // Carrega a logo com prioridade
+              quality={100} // Máxima qualidade
             />
             <span className="hidden sm:block text-azul-2 font-bold text-lg md:text-xl lg:text-2xl ml-2">
               TôIndo
