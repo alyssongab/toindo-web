@@ -442,7 +442,7 @@ case 4:
                               onChange={(e) => {
                                 const value = e.target.value;
                                 if (value === '') {
-                                  setTempTime(prev => ({ ...prev, hours: '' as any }));
+                                  setTempTime(prev => ({ ...prev, hours: '' }));
                                 } else {
                                   const hours = parseInt(value);
                                   if (!isNaN(hours) && hours >= 0 && hours <= 23) {
@@ -462,7 +462,7 @@ case 4:
                               onChange={(e) => {
                                 const value = e.target.value;
                                 if (value === '') {
-                                  setTempTime(prev => ({ ...prev, minutes: '' as any }));
+                                  setTempTime(prev => ({ ...prev, minutes: '' }));
                                 } else {
                                   const minutes = parseInt(value);
                                   if (!isNaN(minutes) && minutes >= 0 && minutes <= 59) {
@@ -483,7 +483,7 @@ case 4:
                         {tempDate && (
                           <div className="p-3 bg-blue-50 rounded-md">
                             <p className="text-sm text-blue-800">
-                              <strong>Data selecionada:</strong> {format(tempDate, "dd/MM/yyyy", { locale: ptBR })} às {tempTime.hours.toString().padStart(2, '0')}:{tempTime.minutes.toString().padStart(2, '0')}
+                              <strong>Data selecionada:</strong> {format(tempDate, "dd/MM/yyyy", { locale: ptBR })} às {(typeof tempTime.hours === 'string' ? (tempTime.hours === '' ? 0 : parseInt(tempTime.hours)) : tempTime.hours).toString().padStart(2, '0')}:{(typeof tempTime.minutes === 'string' ? (tempTime.minutes === '' ? 0 : parseInt(tempTime.minutes)) : tempTime.minutes).toString().padStart(2, '0')}
                             </p>
                           </div>
                         )}
