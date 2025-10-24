@@ -66,7 +66,7 @@ export default function EventForm({ userId, type, event, eventId, categories }: 
   const [newEventId, setNewEventId] = useState<string | null>(null);
   const [isDateModalOpen, setIsDateModalOpen] = useState(false);
   const [tempDate, setTempDate] = useState<Date | null>(null);
-  const [tempTime, setTempTime] = useState({ hours: 12, minutes: 0 });
+  const [tempTime, setTempTime] = useState<{ hours: number | string, minutes: number | string }>({ hours: 12, minutes: 0 });
  
 const initialValues = type === 'Update' && event
   ? { 
@@ -124,7 +124,9 @@ const form = useForm<z.infer<typeof eventFormSchema>>({
   const confirmDate = () => {
     if (tempDate) {
       const finalDateTime = new Date(tempDate);
-      finalDateTime.setHours(tempTime.hours, tempTime.minutes, 0, 0);
+      const hours = typeof tempTime.hours === 'string' ? (tempTime.hours === '' ? 0 : parseInt(tempTime.hours)) : tempTime.hours;
+      const minutes = typeof tempTime.minutes === 'string' ? (tempTime.minutes === '' ? 0 : parseInt(tempTime.minutes)) : tempTime.minutes;
+      finalDateTime.setHours(hours, minutes, 0, 0);
       form.setValue('startDateTime', finalDateTime);
       form.clearErrors('startDateTime');
     }
@@ -436,14 +438,19 @@ case 4:
                               type="number"
                               min="0"
                               max="23"
-                              value={tempTime.hours}
+                              value={tempTime.hours === 0 ? '' : tempTime.hours}
                               onChange={(e) => {
-                                const hours = parseInt(e.target.value) || 0;
-                                if (hours >= 0 && hours <= 23) {
-                                  setTempTime(prev => ({ ...prev, hours }));
+                                const value = e.target.value;
+                                if (value === '') {
+                                  setTempTime(prev => ({ ...prev, hours: '' as any }));
+                                } else {
+                                  const hours = parseInt(value);
+                                  if (!isNaN(hours) && hours >= 0 && hours <= 23) {
+                                    setTempTime(prev => ({ ...prev, hours }));
+                                  }
                                 }
                               }}
-                              placeholder="HH"
+                              placeholder="00"
                               className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-center"
                             />
                             <span className="text-lg font-medium">:</span>
@@ -451,14 +458,19 @@ case 4:
                               type="number"
                               min="0"
                               max="59"
-                              value={tempTime.minutes}
+                              value={tempTime.minutes === 0 ? '' : tempTime.minutes}
                               onChange={(e) => {
-                                const minutes = parseInt(e.target.value) || 0;
-                                if (minutes >= 0 && minutes <= 59) {
-                                  setTempTime(prev => ({ ...prev, minutes }));
+                                const value = e.target.value;
+                                if (value === '') {
+                                  setTempTime(prev => ({ ...prev, minutes: '' as any }));
+                                } else {
+                                  const minutes = parseInt(value);
+                                  if (!isNaN(minutes) && minutes >= 0 && minutes <= 59) {
+                                    setTempTime(prev => ({ ...prev, minutes }));
+                                  }
                                 }
                               }}
-                              placeholder="MM"
+                              placeholder="00"
                               className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-center"
                             />
                           </div>

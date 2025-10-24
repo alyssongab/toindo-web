@@ -92,8 +92,8 @@ export const VisitorEventView = ({
 
   return (
     <>
-      <section className="bg-white rounded-3xl p-10 text-gray-800 shadow-lg border border-gray-200">
-        <div className="container -mt-4 mx-auto px-4 py-8 md:py-12">
+      <section id='visitor-view-section' className="bg-white rounded-3xl p-10 text-gray-800 shadow-lg border border-gray-200">
+        <div className="container -mt-4 mx-auto md:py-12">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 md:gap-12">
 
             {/* --- COLUNA DA ESQUERDA (Conteúdo Principal) --- */}
