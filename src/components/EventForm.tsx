@@ -123,13 +123,13 @@ export default function EventForm({ userId, type, event, eventId, categories }: 
         ...event, 
         startDateTime: new Date(event.startDateTime),
         // Para o UI de múltiplas categorias, envolva a existente em array
-        category: event.category?._id ? [event.category._id] : [],
+        category: event.category?._id ?? '',
         locationData: event.locationData || null
       }
     : { // Valores padrão para o modo 'Create'
         title: "",
         // Suporte seleção múltipla: começa vazio como array
-        category: [] as string[],
+        category: '' as string,
         description: "",
         startDateTime: undefined,
         location: "",
@@ -364,36 +364,41 @@ const handleSubmitFinal = async () => {
                         Selecione uma categoria
                       </FormLabel>
                       <FormControl>
-                      {(() => {
-                        const selected: string[] = Array.isArray(field.value)
-                          ? field.value as string[]
-                          : (field.value ? [field.value as string] : []);
-                        return (
-                          <ToggleGroup
-                            type="single"
-                            value={selected}
-                            onValueChange={(vals) => field.onChange(vals)}
-                            className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2 sm:gap-3"
-                          >
-                            {categories.map((category) => {
-                              const IconComponent = iconMap[category.name] || Sparkles;
+                        {(() => {
+                          // Normaliza para string (single)
+                          const selected: string =
+                            typeof field.value === 'string'
+                              ? (field.value || '')
+                              : Array.isArray(field.value)
+                                ? (field.value[0] ?? '')
+                                : '';
 
-                              return (
-                                <ToggleGroupItem
-                                  key={category._id}
-                                  value={category._id}
-                                  className="flex flex-col items-center justify-center gap-1 sm:gap-2 h-16 sm:h-18 md:h-20 w-full min-w-0 data-[state=on]:bg-emerald-100 data-[state=on]:text-emerald-700 data-[state=on]:border-emerald-300 p-1 sm:p-2"
-                                >
-                                  <IconComponent className="h-4 w-4 sm:h-5 sm:w-5 flex-shrink-0" />
-                                  <span className="text-[10px] sm:text-xs text-center leading-tight break-words hyphens-auto">
-                                    {category.name}
-                                  </span>
-                                </ToggleGroupItem>
-                              );
-                            })}
-                          </ToggleGroup>
-                        );
-                      })()}
+                          return (
+                            <ToggleGroup
+                              type="single"
+                              value={selected}
+                              onValueChange={(val) => field.onChange(val)} // val é string
+                              className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2 sm:gap-3"
+                            >
+                              {categories.map((category) => {
+                                const IconComponent = iconMap[category.name] || Sparkles;
+
+                                return (
+                                  <ToggleGroupItem
+                                    key={category._id}
+                                    value={category._id}
+                                    className="flex flex-col items-center justify-center gap-1 sm:gap-2 h-16 sm:h-18 md:h-20 w-full min-w-0 data-[state=on]:bg-emerald-100 data-[state=on]:text-emerald-700 data-[state=on]:border-emerald-300 p-1 sm:p-2"
+                                  >
+                                    <IconComponent className="h-4 w-4 sm:h-5 sm:w-5 flex-shrink-0" />
+                                    <span className="text-[10px] sm:text-xs text-center leading-tight break-words hyphens-auto">
+                                      {category.name}
+                                    </span>
+                                  </ToggleGroupItem>
+                                );
+                              })}
+                            </ToggleGroup>
+                          );
+                        })()}
                       </FormControl>
                       <FormMessage className="pt-2 text-center" />
                     </FormItem>
