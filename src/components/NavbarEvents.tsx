@@ -2,13 +2,12 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { SessionProvider } from "next-auth/react";
 import UserButton from "./User-button";
 import MobileNav from "./MobileNav";
 
 const NavbarEvents = () => {
     return (
-        <nav className="sticky top-0 z-50 w-full border-b border-border/40 bg-neutral-100">
+        <nav className="sticky top-0 z-50 w-full bg-gray-800">
             <div className="mx-auto px-4">
                 <div className='flex h-16 items-center justify-between'>
                 {/* Logo */}
@@ -22,23 +21,19 @@ const NavbarEvents = () => {
                     quality={100} // Máxima qualidade
                     />
                     <span className="hidden sm:block text-azul-2 font-bold text-lg md:text-xl lg:text-2xl ml-2">
-                    TôIndo
+                        TôIndo
                     </span>
                 </Link>
 
                     {/* nav e auth para desktop (md pra cima) */}
                     <div className="hidden md:flex md:items-center md:gap-8">
                         {/* botao usuario para desktop */}
-                        <SessionProvider>
                         <UserButton />
-                        </SessionProvider>
                     </div>
 
                     {/* menu e auth para mobile */}
                     <div className="flex items-center gap-4 md:hidden">
-                        <SessionProvider>
                         <UserButton />
-                        </SessionProvider>
                         <MobileNav />
                     </div>
 

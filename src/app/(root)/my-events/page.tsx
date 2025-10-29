@@ -6,6 +6,8 @@ import { getEventsByUser, getRegisteredEvents } from '@/lib/actions/event.action
 import { SearchParamProps } from '@/types'
 import { redirect } from 'next/navigation'
 import React from 'react'
+import Link from 'next/link'
+import { Plus } from 'lucide-react'
 
 export default async function MyEventsPage({ searchParams }: SearchParamProps) {
   const session = await getServerSession(authOptions);
@@ -77,6 +79,18 @@ export default async function MyEventsPage({ searchParams }: SearchParamProps) {
           </TabsContent>
         </Tabs>
       </section>
+
+      {/* floating action button pra criar novo evento */}
+      <Link
+        href="/events/create"
+        aria-label="Criar novo evento"
+        title="Criar novo evento"
+        className="fixed bottom-6 right-6 z-50"
+      >
+        <div className="flex items-center justify-center rounded-full w-14 h-14 md:w-16 md:h-16 bg-azul-2 hover:bg-azul-1 text-white shadow-xl transition-colors">
+          <Plus className="w-7 h-7 md:w-8 md:h-8" />
+        </div>
+      </Link>
     </>
   )
 }

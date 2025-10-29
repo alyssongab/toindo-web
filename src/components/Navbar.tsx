@@ -4,7 +4,6 @@ import Image from 'next/image';
 import Link from 'next/link';
 import MobileNav from './MobileNav';
 import UserButton from '@/components/User-button';
-import {SessionProvider} from "next-auth/react"
 import { Button } from './ui/button';
 
 const Navbar = () => {
@@ -33,7 +32,7 @@ const Navbar = () => {
   //   </nav>
   // );
   return (
-    <nav className="sticky top-0 z-50 w-full border-b border-border/40 bg-neutral-100">
+    <nav className="sticky top-0 z-50 w-full border-b border-border/40 bg-gray-800">
       <div className="mx-auto px-4">
         <div className='flex h-16 items-center justify-between'>
           {/* Logo */}
@@ -54,27 +53,23 @@ const Navbar = () => {
           {/* nav e auth para desktop (md pra cima) */}
           <div className="hidden md:flex md:items-center md:gap-8">
             {/* Links de navegação */}
-            <Link href="/" className="text-sm font-medium text-foreground/80 hover:text-foreground transition-colors">
+            <Link href="/" className="text-sm font-medium text-white hover:text-slate-400 transition-colors">
               Home
             </Link>
-            <Link href="#" className="text-sm font-medium text-foreground/80 hover:text-foreground transition-colors">
+            <Link href="#" className="text-sm font-medium text-white hover:text-slate-400 transition-colors">
               Sobre
             </Link>
-            <Link href="#" className="text-sm font-medium text-foreground/80 hover:text-foreground transition-colors">
+            <Link href="#" className="text-sm font-medium text-white hover:text-slate-400 transition-colors">
               Contato
             </Link>
             
             {/* botao usuario para desktop */}
-            <SessionProvider>
-              <UserButton />
-            </SessionProvider>
+            <UserButton />
           </div>
 
           {/* menu e auth para mobile */}
           <div className="flex items-center gap-4 md:hidden">
-            <SessionProvider>
-              <UserButton />
-            </SessionProvider>
+            <UserButton />
             <MobileNav />
           </div>
 

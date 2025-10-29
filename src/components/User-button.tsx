@@ -15,7 +15,12 @@ const UserButton = () => {
   const { data: session, status } = useSession();
 
   if (status === "loading") {
-    // return <Loader className="size-8 mr-4 mt-4 float-right animate-spin" />;
+    // Evita piscar o botão "Entrar" durante a hidratação
+    return (
+      <div className="flex justify-end p-2 sm:p-4">
+        <Loader className="h-5 w-5 animate-spin text-azul-2" />
+      </div>
+    );
   }
 
   const fullName = (session?.user?.name || "").trim();
@@ -39,12 +44,12 @@ const UserButton = () => {
                   className="w-full h-full hover:opacity-75 transition"
                   src={session.user?.image || undefined}
                 />
-                <AvatarFallback className="bg-sky-900 text-white text-xs sm:text-sm">
+                <AvatarFallback className="bg-green-600 text-xs sm:text-sm">
                   {avatarFallback}
                 </AvatarFallback>
               </Avatar>
               {/* Mostrar nome apenas em telas médias e maiores */}
-              <span className="hidden md:block text-xs sm:text-sm font-semibold whitespace-nowrap">
+              <span className="text-white hidden md:block text-xs sm:text-sm font-semibold whitespace-nowrap">
                 Olá, {firstName || "Usuário"}
               </span>
             </div>

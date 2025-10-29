@@ -370,7 +370,7 @@ const handleSubmitFinal = async () => {
                           : (field.value ? [field.value as string] : []);
                         return (
                           <ToggleGroup
-                            type="multiple"
+                            type="single"
                             value={selected}
                             onValueChange={(vals) => field.onChange(vals)}
                             className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2 sm:gap-3"
