@@ -41,8 +41,8 @@ const LocationDataSchema = new Schema({
   address: { type: String, required: true },
   placeId: { type: String, required: false }, // Não obrigatório quando Google API falha
   coordinates: {
-    lat: { type: Number, required: false, default: 0 },
-    lng: { type: Number, required: false, default: 0 }
+    lat: { type: Number, required: false },
+    lng: { type: Number, required: false }
   },
   formattedAddress: { type: String, required: false },
   addressComponents: {

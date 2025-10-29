@@ -88,7 +88,7 @@ export const ActionCard = ({ event, userId, initialIsJoined }: ActionCardProps) 
         <Button 
           variant="outline" 
           onClick={handleShare} 
-          className="w-full border-gray-600 hover:bg-gray-700" 
+          className="w-full border-gray-600 hover:bg-slate-400" 
           disabled={isSharing}
         >
           <Share2 className="h-4 w-4 mr-2" />

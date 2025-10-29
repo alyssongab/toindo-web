@@ -13,6 +13,7 @@ import { IEvent } from '@/models/event';
 import { ParticipantsModal } from './ParticipantsModal';
 import { IInvitation } from '@/models/invitation';
 import { InvitationsModal } from './InvitationsModal';
+import EventMap from '@/components/EventMap';
 
 type UnifiedParticipant = { _id: string; name: string; status: 'confirmed' | 'pending'; };
 
@@ -52,8 +53,8 @@ export const OrganizerEventView = ({
 
   return (
     <>
-      <section className="bg-white rounded-3xl p-10 text-gray-800 shadow-lg border border-gray-200">
-        <div className="container -mt-4 mx-auto px-4 py-8 md:py-12">
+      <section id='organizer-view-section' className="bg-white rounded-3xl p-10 text-gray-800 shadow-lg border border-gray-200">
+        <div className="container -mt-4 mx-auto md:py-12">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 md:gap-12">
 
             {/* --- COLUNA DA ESQUERDA (Conteúdo Principal) --- */}
@@ -123,6 +124,16 @@ export const OrganizerEventView = ({
                   </div>
                 </div>
                 <p className="text-gray-600 leading-relaxed">{event.description}</p>
+                {/* Mapa do evento (mostrado se houver coordenadas) */}
+                {event.locationData?.coordinates && (
+                  <div className="mt-4">
+                    <EventMap
+                      coordinates={event.locationData.coordinates}
+                      title={event.title}
+                      height={360}
+                    />
+                  </div>
+                )}
               </div>
             </div>
 
