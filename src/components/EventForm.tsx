@@ -29,7 +29,7 @@ import { defaultEventImageUrl } from '@/constants';
 import { IEvent } from "@/models/event"
 import { ICategory } from '@/models/category'; 
 import { createEvent, updateEvent } from '@/lib/actions/event.actions';
-import { LocationAutocomplete } from '@/components/LocationAutocompleteSimple';
+import AutocompleteInput from '@/components/AutocompleteInput';
 import { LocationData } from '@/lib/validator';
 
 // Lista de categorias
@@ -68,31 +68,76 @@ export default function EventForm({ userId, type, event, eventId, categories }: 
   const [tempDate, setTempDate] = useState<Date | null>(null);
   const [tempTime, setTempTime] = useState<{ hours: number | string, minutes: number | string }>({ hours: 12, minutes: 0 });
  
-const initialValues = type === 'Update' && event
-  ? { 
-      ...event, 
-      startDateTime: new Date(event.startDateTime),
-      category: event.category._id,
-      locationData: event.locationData || null
-    }
-  : { // Valores padrão para o modo 'Create'
-      title: "",
-      category: "",
-      description: "",
-      startDateTime: undefined,
-      location: "",
-      locationData: null,
-      price: "",
-      isFree: true,
-      capacity: 10,
-      imageUrl: undefined,
-    };
+  // Para upload de imagem
+  const [uploadingImage, setUploadingImage] = useState(false);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(event?.imageUrl ?? null)
 
-const form = useForm<z.infer<typeof eventFormSchema>>({
-  resolver: zodResolver(eventFormSchema),
-  defaultValues: initialValues,
-  shouldUnregister: false,
-});
+    // Handler de upload: faz upload e grava a URL (string) no imageUrl
+  async function handleImageSelect(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setUploadingImage(true);
+    const localPreview = URL.createObjectURL(file);
+    setPreviewUrl(localPreview);
+
+    try {
+      const fd = new FormData();
+      fd.append('file', file);
+      const res = await fetch('/api/upload', { method: 'POST', body: fd });
+
+      const payload = await res.json().catch(() => ({} as any));
+      if (!res.ok) {
+        const msg = payload?.error || `Falha no upload (status ${res.status})`;
+        form.setError('imageUrl', { type: 'server', message: msg });
+        throw new Error(msg);
+      }
+
+      const data = payload as { url: string };
+      form.setValue('imageUrl', data.url, { shouldValidate: true });
+      form.clearErrors('imageUrl');
+      setPreviewUrl(data.url);
+    } catch (err: any) {
+      console.error('Upload falhou:', err?.message || err);
+      setPreviewUrl(null);
+      form.setValue('imageUrl', '');
+    } finally {
+      setUploadingImage(false);
+    }
+  }
+
+  function handleRemoveImage() {
+    setPreviewUrl(null);
+    form.setValue('imageUrl', '');
+  }
+
+  const initialValues = type === 'Update' && event
+    ? { 
+        ...event, 
+        startDateTime: new Date(event.startDateTime),
+        // Para o UI de múltiplas categorias, envolva a existente em array
+        category: event.category?._id ? [event.category._id] : [],
+        locationData: event.locationData || null
+      }
+    : { // Valores padrão para o modo 'Create'
+        title: "",
+        // Suporte seleção múltipla: começa vazio como array
+        category: [] as string[],
+        description: "",
+        startDateTime: undefined,
+        location: "",
+        locationData: null,
+        price: "",
+        isFree: true,
+        capacity: 10,
+        imageUrl: undefined,
+      };
+
+  const form = useForm<z.infer<typeof eventFormSchema>>({
+    resolver: zodResolver(eventFormSchema),
+    defaultValues: initialValues,
+    shouldUnregister: false,
+  });
 
   const [formData, setFormData] = useState(() => form.getValues());
 
@@ -211,6 +256,10 @@ const handleSubmitFinal = async () => {
     locationData: finalData.locationData || undefined,
     price: finalData.price ?? '0',
     imageUrl: finalData.imageUrl || defaultEventImageUrl,
+    // Backend atual aceita apenas uma categoria: enviar a primeira selecionada
+    category: Array.isArray(finalData.category)
+      ? (finalData.category[0] ?? '')
+      : finalData.category,
   };
 
   if (type === 'Create') {
@@ -308,29 +357,36 @@ const handleSubmitFinal = async () => {
                         Selecione uma categoria
                       </FormLabel>
                       <FormControl>
-                      <ToggleGroup
-                        type="single"
-                        value={field.value}
-                        onValueChange={field.onChange}
-                        className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2 sm:gap-3"
-                      >
-                        {categories.map((category) => {
-                          const IconComponent = iconMap[category.name] || Sparkles;
+                      {(() => {
+                        const selected: string[] = Array.isArray(field.value)
+                          ? field.value as string[]
+                          : (field.value ? [field.value as string] : []);
+                        return (
+                          <ToggleGroup
+                            type="multiple"
+                            value={selected}
+                            onValueChange={(vals) => field.onChange(vals)}
+                            className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2 sm:gap-3"
+                          >
+                            {categories.map((category) => {
+                              const IconComponent = iconMap[category.name] || Sparkles;
 
-                          return (
-                            <ToggleGroupItem
-                              key={category._id}
-                              value={category._id}
-                              className="flex flex-col items-center justify-center gap-1 sm:gap-2 h-16 sm:h-18 md:h-20 w-full min-w-0 data-[state=on]:bg-emerald-100 data-[state=on]:text-emerald-700 data-[state=on]:border-emerald-300 p-1 sm:p-2"
-                            >
-                              <IconComponent className="h-4 w-4 sm:h-5 sm:w-5 flex-shrink-0" />
-                              <span className="text-[10px] sm:text-xs text-center leading-tight break-words hyphens-auto">
-                                {category.name}
-                              </span>
-                            </ToggleGroupItem>
-                          );
-                        })}
-                      </ToggleGroup>
+                              return (
+                                <ToggleGroupItem
+                                  key={category._id}
+                                  value={category._id}
+                                  className="flex flex-col items-center justify-center gap-1 sm:gap-2 h-16 sm:h-18 md:h-20 w-full min-w-0 data-[state=on]:bg-emerald-100 data-[state=on]:text-emerald-700 data-[state=on]:border-emerald-300 p-1 sm:p-2"
+                                >
+                                  <IconComponent className="h-4 w-4 sm:h-5 sm:w-5 flex-shrink-0" />
+                                  <span className="text-[10px] sm:text-xs text-center leading-tight break-words hyphens-auto">
+                                    {category.name}
+                                  </span>
+                                </ToggleGroupItem>
+                              );
+                            })}
+                          </ToggleGroup>
+                        );
+                      })()}
                       </FormControl>
                       <FormMessage className="pt-2 text-center" />
                     </FormItem>
@@ -523,7 +579,7 @@ case 4:
             <FormItem>
               <FormLabel className="text-xs sm:text-sm font-medium mb-2 block">Localização</FormLabel>
               <FormControl>
-                <LocationAutocomplete
+                <AutocompleteInput
                   value={field.value}
                   onChange={field.onChange}
                   placeholder="Digite o endereço do evento"
@@ -615,29 +671,74 @@ case 4:
                   {/* === Coluna da Direita === */}
                   <div className="flex-shrink-0 md:w-2/5 flex flex-col items-center justify-center mt-6 md:mt-0">
                     {/* Seção de Imagem */}
-                    <FormField
-                      control={form.control}
-                      name="imageUrl"
-                      render={({ field }) => (
-                        <FormItem className="flex flex-col items-center gap-3 sm:gap-4 w-full">
-                          <FormLabel className="text-xs sm:text-sm font-medium">Imagem do evento</FormLabel>
-                          <FormControl>
-                            <div className="relative border-2 border-dashed border-muted-foreground/25 rounded-lg w-24 h-24 sm:w-28 sm:h-28 md:w-32 md:h-32 flex flex-col items-center justify-center cursor-pointer hover:border-muted-foreground/50 transition-colors">
-                              <UploadIcon className="h-6 w-6 sm:h-8 sm:w-8 text-muted-foreground mb-1 sm:mb-2 pointer-events-none" />
-                              <span className="text-[10px] sm:text-xs text-muted-foreground text-center pointer-events-none leading-tight px-1 sm:px-2">
-                                Clique ou arraste
-                              </span>
-                              <input
-                                type="file"
-                                accept="image/*"
-                                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer rounded-lg"
-                                onChange={(e) => field.onChange(e.target.files?.[0] || null)}
-                              />
-                            </div>
-                          </FormControl>
-                          <FormMessage className="pt-1 sm:pt-2"/>
-                        </FormItem>
-                      )}
+                  <FormField
+                    control={form.control}
+                    name="imageUrl"
+                    render={({ field }) => (
+                      <FormItem className="flex flex-col items-center gap-3 sm:gap-4 w-full">
+                        <FormLabel className="text-xs sm:text-sm font-medium">Imagem do evento</FormLabel>
+                        <FormControl>
+                          <div className="w-full flex flex-col items-center gap-3">
+                            {/* Alterna entre input e preview */}
+                            {!previewUrl ? (
+                              <div
+                                id="image-input-box"
+                                className="relative border-2 border-dashed border-muted-foreground/25 rounded-lg w-24 h-24 sm:w-28 sm:h-28 md:w-32 md:h-32 flex flex-col items-center justify-center cursor-pointer hover:border-muted-foreground/50 transition-colors"
+                              >
+                                <UploadIcon className="h-6 w-6 sm:h-8 sm:w-8 text-muted-foreground mb-1 sm:mb-2 pointer-events-none" />
+                                <span className="text-[10px] sm:text-xs text-muted-foreground text-center pointer-events-none leading-tight px-1 sm:px-2">
+                                  Clique ou arraste
+                                </span>
+                                <input
+                                  type="file"
+                                  accept="image/*"
+                                  className="absolute inset-0 w-full h-full opacity-0 cursor-pointer rounded-lg"
+                                  onChange={handleImageSelect}
+                                />
+                              </div>
+                            ) : (
+                              <div
+                                id="image-preview-box"
+                                className="relative w-40 h-40 sm:w-44 sm:h-44 md:w-48 md:h-48 rounded-lg overflow-hidden border"
+                              >
+                                <img
+                                  src={previewUrl}
+                                  alt="Pré-visualização"
+                                  className="w-full h-full object-cover"
+                                />
+
+                                {/* Ações sobre o preview */}
+                                <div className="absolute top-2 right-2 flex gap-2">
+                                  <Button
+                                    type="button"
+                                    size="sm"
+                                    className="bg-red-500 backdrop-blur text-white hover:bg-red-400"
+                                    onClick={handleRemoveImage}
+                                  >
+                                    Remover
+                                  </Button>
+                                  <label className="inline-flex">
+                                    <input
+                                      type="file"
+                                      accept="image/*"
+                                      className="sr-only"
+                                      onChange={handleImageSelect}
+                                    />
+                                  </label>
+                                </div>
+
+                                {uploadingImage && (
+                                  <div className="absolute inset-0 bg-black/40 flex items-center justify-center text-white text-sm">
+                                    Enviando...
+                                  </div>
+                                )}
+                              </div>
+                            )}
+                          </div>
+                        </FormControl>
+                        <FormMessage className="pt-1 sm:pt-2"/>
+                      </FormItem>
+                    )}
                     />
                   </div>
                 </div>
@@ -687,7 +788,7 @@ case 6:
 return (
   <Form {...form}>
     <div className="min-h-screen -mt-8 sm:-mt-12 bg-slate-50 p-3 sm:p-4 md:p-6 overflow-x-hidden">
-      <div className="max-w-2xl p-4 sm:p-6 md:p-8 lg:p-12 xl:p-16 mx-auto rounded-2xl sm:rounded-3xl bg-green-500 overflow-hidden">
+      <div className="max-w-2xl p-4 sm:p-6 md:p-8 lg:p-12 xl:p-16 mx-auto rounded-2xl sm:rounded-3xl bg-azul-2 overflow-hidden">
         {currentStep <= 5 && (
           <div className="mb-6 sm:mb-8">
             <div className="flex items-center justify-between mb-2 sm:mb-3">
@@ -700,7 +801,7 @@ return (
                   <Button 
                     variant="outline" 
                     size="sm"
-                    className="bg-white/10 text-white border-white/20 hover:bg-white/20 text-xs sm:text-sm px-2 sm:px-3 py-1"
+                    className="bg-white border-white/20 hover:bg-white/80 text-xs sm:text-sm px-2 sm:px-3 py-1"
                   >
                     Cancelar
                   </Button>

@@ -43,4 +43,4 @@ export const slides = [
   },
 ]
 
-export const defaultEventImageUrl = '/default-image.jpg';
+export const defaultEventImageUrl = '/default-img.jpg';

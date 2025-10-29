@@ -13,6 +13,7 @@ import { IEvent } from '@/models/event';
 import { ParticipantsModal } from './ParticipantsModal';
 import { IInvitation } from '@/models/invitation';
 import { InvitationsModal } from './InvitationsModal';
+import EventMap from '@/components/EventMap';
 
 type UnifiedParticipant = { _id: string; name: string; status: 'confirmed' | 'pending'; };
 
@@ -123,6 +124,16 @@ export const OrganizerEventView = ({
                   </div>
                 </div>
                 <p className="text-gray-600 leading-relaxed">{event.description}</p>
+                {/* Mapa do evento (mostrado se houver coordenadas) */}
+                {event.locationData?.coordinates && (
+                  <div className="mt-4">
+                    <EventMap
+                      coordinates={event.locationData.coordinates}
+                      title={event.title}
+                      height={360}
+                    />
+                  </div>
+                )}
               </div>
             </div>
 

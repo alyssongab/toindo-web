@@ -16,6 +16,7 @@ import { IEvent } from '@/models/event';
 import { IInvitation } from '@/models/invitation';
 import { respondToInvitation } from '@/lib/actions/invitation.actions';
 import { toast } from 'sonner';
+import EventMap from '@/components/EventMap';
 
 
 const DEFAULT_EVENT_IMAGE = '/images/default-event.png'; 
@@ -122,10 +123,19 @@ export const VisitorEventView = ({
                       <p className="text-sm text-gray-600">{formatFullDateTime(event.startDateTime)}</p>
                   </div>
                   {/* Bloco de Localização */}
-                  <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(event.location || '')}`} target="_blank" rel="noopener noreferrer" className="bg-gray-50 p-4 rounded-lg space-y-2 border border-gray-200 hover:border-blue-500 transition-colors flex flex-col">
+                  <a 
+                    href={
+                      event.locationData?.placeId 
+                        ? `https://www.google.com/maps/place/?q=place_id:${event.locationData.placeId}`
+                        : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(event.location || '')}`
+                    }
+                    target="_blank" 
+                    rel="noopener noreferrer" 
+                    className="bg-gray-50 p-4 rounded-lg space-y-2 border border-gray-200 hover:border-blue-500 transition-colors flex flex-col"
+                  >
                       <MapPin className="h-8 w-8 text-blue-500" />
                       <h4 className="font-bold text-gray-800 flex items-center gap-1.5">Localização <ExternalLink className="h-3 w-3" /></h4>
-                      <p className="text-sm text-gray-600">{event.location || 'Online'}</p>
+                      <p className="text-sm text-gray-600">{event.locationData?.address || event.location || 'Online'}</p>
                   </a>
                   {/* Bloco de Custo */}
                   <div className="bg-gray-50 p-4 rounded-lg space-y-2 border border-gray-200 flex flex-col">
@@ -143,6 +153,16 @@ export const VisitorEventView = ({
                   </div>
                 </div>
                 <p className="text-gray-600 leading-relaxed">{event.description}</p>
+                {/* Mapa do evento (mostrado se houver coordenadas) */}
+                {event.locationData?.coordinates && (
+                  <div className="mt-4">
+                    <EventMap
+                      coordinates={event.locationData.coordinates}
+                      title={event.title}
+                      height={360}
+                    />
+                  </div>
+                )}
               </div>
             </div>
 

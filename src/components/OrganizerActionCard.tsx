@@ -100,7 +100,7 @@ export const OrganizerActionCard = ({ event, userId }: OrganizerActionCardProps)
           Você é o organizador deste evento.
         </p>
         
-        <Button onClick={handleShare} variant="outline" className="w-full border-gray-600 hover:bg-gray-400" disabled={isSharing}>
+        <Button onClick={handleShare} variant="outline" className="w-full border-gray-600 hover:bg-slate-100" disabled={isSharing}>
           <Share2 className="h-4 w-4 mr-2" />
           {isSharing ? 'Aguarde...' : 'Compartilhar'}
         </Button>

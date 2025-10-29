@@ -20,7 +20,11 @@ const locationDataSchema = z.object({
 
 export const eventFormSchema = z.object({
   title: z.string().min(3, {message: "O título deve ter pelo menos 3 caracteres.",}),
-  category: z.string().min(1, { message: "A categoria é obrigatória." }),
+  // Aceita string (legado) ou array de strings (multi-seleção)
+  category: z.union([
+    z.string().min(1, { message: "A categoria é obrigatória." }),
+    z.array(z.string().min(1)).min(1, { message: "Selecione ao menos uma categoria." })
+  ]),
   description: z.string()
     .min(3, { message: "A descrição deve ter pelo menos 3 caracteres." })
     .max(400, { message: "A descrição não pode passar de 400 caracteres." })

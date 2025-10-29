@@ -32,13 +32,13 @@ export default async function MyEventsPage({ searchParams }: SearchParamProps) {
         </div>
       </section>
 
-      <section className="wrapper px-4 sm:px-6 lg:px-8 -mt-12 py-8 md:py-12">
+      <section className="wrapper px-4 sm:px-6 lg:px-8 -mt-12 py-8 md:py-10">
         <Tabs defaultValue="organizando" className="w-full max-w-6xl mx-auto">
           
           <TabsList className="flex w-full rounded-xl bg-slate-50 p-1 h-auto">
             <TabsTrigger 
               value="organizando" 
-              className="hover:cursor-pointer w-full rounded-lg py-3 sm:py-4 text-xs sm:text-sm md:text-base font-medium text-gray-400 transition-all hover:text-black data-[state=active]:bg-azul-2 data-[state=active]:text-black data-[state=active]:shadow-sm">
+              className="hover:cursor-pointer w-full rounded-lg py-3 text-xs sm:text-sm md:text-base font-medium text-gray-400 transition-all hover:text-black data-[state=active]:bg-azul-2 data-[state=active]:text-black data-[state=active]:shadow-sm">
               Organizando
             </TabsTrigger>
             <TabsTrigger 
