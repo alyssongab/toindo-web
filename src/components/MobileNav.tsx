@@ -27,18 +27,18 @@ const MobileNav = () => {
           <Menu 
             width={30}
             height={30}
-            className="cursor-pointer sm:hidden"
+            className="cursor-pointer sm:hidden text-white"
           />
         </SheetTrigger>
-        <SheetContent side="right" className="border-none bg-slate-50">
+        <SheetContent side="right" className="border-none bg-gray-800 text-white">
           <SheetHeader>
-            <SheetTitle className="">Menu</SheetTitle>
+            <SheetTitle className="text-white">Menu</SheetTitle>
           </SheetHeader>
           <div className="flex h-[calc(100vh-72px)] flex-col justify-between overflow-y-auto">
             <SheetClose asChild>
-              <section className=" flex h-full flex-col gap-3 text-slate-800">
+              <section className="flex h-full flex-col gap-3 text-white items-center">
                 {sidebarLinks.map((item) => {
-                  const isActive = pathname === item.route;
+                  const isActive = pathname === item.route || pathname.startsWith(`${item.route}/`);
 
                   return (
                     <SheetClose asChild key={item.route}>
@@ -46,9 +46,9 @@ const MobileNav = () => {
                         href={item.route}
                         key={item.label}
                         className={cn(
-                          'flex gap-4 items-center p-4 rounded-lg w-full max-w-60',
+                          'flex gap-4 items-center p-4 w-full',
                           {
-                            'bg-blue-1': isActive,
+                            'bg-azul-2': isActive,
                           }
                         )}
                       >
