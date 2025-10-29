@@ -20,7 +20,6 @@ export default function EventMap({
 }: EventMapProps) {
   const isValid = !!(coordinates && !(coordinates.lat === 0 && coordinates.lng === 0));
   const [mapsScriptLoaded, setMapsScriptLoaded] = useState(false);
-  const [markerLibReady, setMarkerLibReady] = useState(false);
 
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapInstanceRef = useRef<google.maps.Map | null>(null);
@@ -28,38 +27,17 @@ export default function EventMap({
 
   // If Google Maps is already on the page (client navigation), mark as loaded
   useEffect(() => {
-    if ((window as any).google?.maps) {
-      setMapsScriptLoaded(true);
-    }
+    if (typeof google !== 'undefined' && google.maps) setMapsScriptLoaded(true);
   }, []);
-
-  // Load "marker" library after script
-  useEffect(() => {
-    if (!mapsScriptLoaded) return;
-    let cancelled = false;
-    (async () => {
-      try {
-        // If marker library already present, just mark ready
-        if ((google as any).maps?.marker?.AdvancedMarkerElement) {
-          if (!cancelled) setMarkerLibReady(true);
-          return;
-        }
-        await (google as any).maps.importLibrary("marker");
-        if (!cancelled) setMarkerLibReady(true);
-      } catch (e) {
-        console.error("Falha ao carregar biblioteca 'marker':", e);
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [mapsScriptLoaded]);
 
   // Initialize/update map when coordinates available
   useEffect(() => {
     if (!isValid) return;
-    if (!(window as any).google?.maps) return;
-    if (!markerLibReady) return;
+    if (typeof google === 'undefined' || !google.maps) return;
+    // AdvancedMarkerElement comes from the marker library; we ensure it's available by adding
+    // libraries=marker to the script URL below
+    // @ ts-expect-error: marker namespace is provided by Google Maps JS API at runtime
+    if (!google.maps.marker?.AdvancedMarkerElement) return;
 
     const center = { lat: coordinates!.lat, lng: coordinates!.lng };
 
@@ -72,7 +50,7 @@ export default function EventMap({
         fullscreenControl: false,
       };
       if (MAP_ID) {
-        (options as any).mapId = MAP_ID;
+        (options).mapId = MAP_ID;
       }
       mapInstanceRef.current = new google.maps.Map(mapContainerRef.current, options);
     } else {
@@ -89,14 +67,14 @@ export default function EventMap({
       markerRef.current.position = center;
       markerRef.current.title = title || "Local do evento";
     }
-  }, [coordinates?.lat, coordinates?.lng, title, markerLibReady]);
+  }, [coordinates, isValid, title, mapsScriptLoaded]);
 
   if (!isValid) return null;
 
   return (
     <div className={className}>
       <Script
-        src={`https://maps.googleapis.com/maps/api/js?key=${process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}&v=weekly`}
+        src={`https://maps.googleapis.com/maps/api/js?key=${process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}&v=weekly&libraries=marker`}
         strategy="afterInteractive"
         onLoad={() => setMapsScriptLoaded(true)}
       />

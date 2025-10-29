@@ -86,9 +86,15 @@ export default function EventForm({ userId, type, event, eventId, categories }: 
       fd.append('file', file);
       const res = await fetch('/api/upload', { method: 'POST', body: fd });
 
-      const payload = await res.json().catch(() => ({} as any));
+      let payload: unknown;
+      try {
+        payload = await res.json();
+      } catch {
+        payload = {};
+      }
       if (!res.ok) {
-        const msg = payload?.error || `Falha no upload (status ${res.status})`;
+        const errPayload = payload as { error?: string } | null;
+        const msg = errPayload?.error ?? `Falha no upload (status ${res.status})`;
         form.setError('imageUrl', { type: 'server', message: msg });
         throw new Error(msg);
       }
@@ -97,8 +103,9 @@ export default function EventForm({ userId, type, event, eventId, categories }: 
       form.setValue('imageUrl', data.url, { shouldValidate: true });
       form.clearErrors('imageUrl');
       setPreviewUrl(data.url);
-    } catch (err: any) {
-      console.error('Upload falhou:', err?.message || err);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      console.error('Upload falhou:', msg);
       setPreviewUrl(null);
       form.setValue('imageUrl', '');
     } finally {

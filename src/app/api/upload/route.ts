@@ -38,8 +38,9 @@ export async function POST(req: NextRequest) {
     }
 
     return NextResponse.json({ url: data.secure_url, public_id: data.public_id });
-  } catch (e: any) {
+  } catch (e: unknown) {
+    const message = e instanceof Error ? e.message : 'Upload error';
     console.error('Upload error:', e);
-    return NextResponse.json({ error: e?.message || 'Upload error' }, { status: 500 });
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }

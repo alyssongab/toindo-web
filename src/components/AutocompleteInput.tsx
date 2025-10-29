@@ -50,7 +50,7 @@ export default function AutocompleteInput({
   useEffect(() => {
     const next = value?.address || "";
     if (next !== input) setInput(next);
-  }, [value?.address]);
+  }, [value?.address, input]);
 
   // Debounced fetch to our backend
   useEffect(() => {
@@ -73,13 +73,12 @@ export default function AutocompleteInput({
         setSuggestions(data.predictions || []);
         setOpen((data.predictions || []).length > 0);
       } catch (e) {
-        if ((e as any)?.name !== "AbortError") {
-          console.error("Erro ao buscar sugestões:", e);
-        }
+        if (e instanceof DOMException && e.name === 'AbortError') return;
+        console.error("Erro ao buscar sugestões:", e);
       } finally {
         setLoading(false);
       }
-    }, 300);
+    }, 200);
 
     return () => {
       ctrl.abort();
