@@ -25,6 +25,8 @@ export const eventFormSchema = z.object({
     z.string().min(1, { message: "A categoria é obrigatória." }),
     z.array(z.string().min(1)).min(1, { message: "Selecione ao menos uma categoria." })
   ]),
+  // Visibilidade opcional (será default 'Público' no backend se não enviado)
+  visibility: z.string().optional(),
   description: z.string()
     .min(3, { message: "A descrição deve ter pelo menos 3 caracteres." })
     .max(400, { message: "A descrição não pode passar de 400 caracteres." })

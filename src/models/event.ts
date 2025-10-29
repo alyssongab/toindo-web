@@ -32,6 +32,7 @@ export interface IEvent extends Document {
   link?: string;
   capacity?: number;
   category: { _id: string, name: string }
+  visibility?: { _id: string, name: string }
   organizer: { _id: string, name: string }
   participantCount: number;
 }
@@ -67,6 +68,7 @@ const EventSchema = new Schema({
   link: { type: String },                       
   capacity: { type: Number },                    
   category: { type: Schema.Types.ObjectId, ref: 'Category' },
+  visibility: { type: Schema.Types.ObjectId, ref: 'Visibility' },
   organizer: { type: Schema.Types.ObjectId, ref: 'User' },
 })
 

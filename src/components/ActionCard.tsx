@@ -61,6 +61,7 @@ export const ActionCard = ({ event, userId, initialIsJoined }: ActionCardProps) 
     }
   };
 
+  const isPrivate = (event as any)?.visibility?.name === 'Privado';
   return (
      <Card className="bg-gray-800 border-gray-700 rounded-2xl">
       <CardContent className="p-4 md:p-6 flex flex-col gap-4">
@@ -71,7 +72,7 @@ export const ActionCard = ({ event, userId, initialIsJoined }: ActionCardProps) 
             onClick={handleJoin}
             disabled={isPending}
           >
-            {isPending ? 'Processando...' : 'Participar do Evento'}
+            {isPending ? 'Processando...' : (isPrivate ? 'Pedir para participar' : 'Participar do Evento')}
           </Button>
         ) : (
           <Button

@@ -298,14 +298,14 @@ export async function getEventRegistrationsAndInvitations(eventId: string) {
         return { 
           _id: String(user._id), 
           name: user.name, 
-          status: 'confirmed' as const // Adicionamos um status
+          status: (reg as any).status === 'pending' ? 'pending' as const : 'confirmed' as const
         };
       } 
       if (reg.guestIdentifier) { // Inscrição de um convidado que aceitou
         return { 
           _id: String(reg._id), 
           name: reg.guestIdentifier, 
-          status: 'confirmed' as const 
+          status: (reg as any).status === 'pending' ? 'pending' as const : 'confirmed' as const
         };
       }
       return null;

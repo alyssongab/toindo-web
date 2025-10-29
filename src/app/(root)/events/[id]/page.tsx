@@ -64,6 +64,17 @@ const invitationsResult = (isEventCreator && userId)
         inviteError = invitationResult?.error;
     }
 
+  // Access control for 'Restrito'
+  const visibilityName: string | undefined = (event as any)?.visibility?.name;
+  const isRestricted = visibilityName === 'Restrito';
+  if (isRestricted && !isEventCreator) {
+    const hasRegistration = !!existingRegistration;
+    const hasValidInvite = !!invitation && !inviteError;
+    if (!hasRegistration && !hasValidInvite) {
+      notFound();
+    }
+  }
+
   const participantsList = await getEventRegistrationsAndInvitations(id);  
 
   const organizerViewProps = {

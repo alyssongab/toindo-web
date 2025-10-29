@@ -5,6 +5,7 @@ export interface IRegistration extends Document {
   event: Schema.Types.ObjectId; 
   user?: Schema.Types.ObjectId;     
   guestIdentifier?: string;       
+  status?: 'pending' | 'confirmed';
 }
 
 const RegistrationSchema = new Schema({
@@ -26,6 +27,11 @@ const RegistrationSchema = new Schema({
     type: String,
     required: false,
   },
+  status: {
+    type: String,
+    enum: ['pending', 'confirmed'],
+    default: 'confirmed',
+  }
 });
 
 // Validador para garantir que temos ou um usuário ou um convidado, mas não ambos.

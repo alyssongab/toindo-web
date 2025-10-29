@@ -124,9 +124,10 @@ export default function EventForm({ userId, type, event, eventId, categories }: 
         startDateTime: new Date(event.startDateTime),
         // Para o UI de múltiplas categorias, envolva a existente em array
         category: event.category?._id ?? '',
-        locationData: event.locationData || null
+        locationData: event.locationData || null,
+        visibility: (event as any)?.visibility?.name || 'Público'
       }
-    : { // Valores padrão para o modo 'Create'
+  : { // Valores padrão para o modo 'Create'
         title: "",
         // Suporte seleção múltipla: começa vazio como array
         category: '' as string,
@@ -138,6 +139,7 @@ export default function EventForm({ userId, type, event, eventId, categories }: 
         isFree: true,
         capacity: 10,
         imageUrl: undefined,
+    visibility: 'Público',
       };
 
   const form = useForm<z.infer<typeof eventFormSchema>>({
@@ -267,6 +269,7 @@ const handleSubmitFinal = async () => {
     category: Array.isArray(finalData.category)
       ? (finalData.category[0] ?? '')
       : finalData.category,
+    visibility: finalData.visibility || 'Público',
   };
 
   if (type === 'Create') {
@@ -601,6 +604,60 @@ case 4:
               <FormMessage className="pt-1" />
             </FormItem>
           )}
+        />
+
+        {/* === Campo de Visibilidade === */}
+        <FormField
+          control={form.control}
+          name="visibility"
+          render={({ field }) => {
+            const selected = (field.value as string) || 'Público';
+            const descByVisibility: Record<string, { text: string; classes: string }> = {
+              'Público': {
+                text: 'Qualquer pessoa pode ver e participar deste evento.',
+                classes: 'bg-emerald-50 text-emerald-800 border-emerald-200'
+              },
+              'Privado': {
+                text: 'Seu evento aparece para todos, mas a participação requer aprovação do organizador.',
+                classes: 'bg-amber-50 text-amber-800 border-amber-200'
+              },
+              'Restrito': {
+                text: 'Somente pessoas convidadas conseguem ver e acessar este evento.',
+                classes: 'bg-red-50 text-red-800 border-red-200'
+              },
+            };
+
+            const info = descByVisibility[selected] || descByVisibility['Público'];
+            return (
+              <FormItem>
+                <FormLabel className="text-xs sm:text-sm font-medium mb-2 block">Quem pode ver e participar?</FormLabel>
+                <FormControl>
+                  <div className="space-y-3">
+                    <ToggleGroup
+                      type="single"
+                      value={selected}
+                      onValueChange={(val) => field.onChange(val || 'Público')}
+                      className="grid grid-cols-3 gap-2"
+                    >
+                      {['Público','Privado','Restrito'].map((opt) => (
+                        <ToggleGroupItem
+                          key={opt}
+                          value={opt}
+                          className="data-[state=on]:bg-gray-900 data-[state=on]:text-white"
+                        >
+                          {opt}
+                        </ToggleGroupItem>
+                      ))}
+                    </ToggleGroup>
+                    <div className={`text-xs border rounded-md px-3 py-2 ${info.classes}`}>
+                      {info.text}
+                    </div>
+                  </div>
+                </FormControl>
+                <FormMessage className="pt-1" />
+              </FormItem>
+            );
+          }}
         />
       </CardContent>
     </Card>

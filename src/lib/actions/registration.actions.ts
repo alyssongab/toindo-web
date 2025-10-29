@@ -22,8 +22,8 @@ export const toggleRegistration = async ({ eventId, userId, path }: ToggleRegist
   try {
     await connectToDatabase();
 
-    // Verifica se o usuário já está inscrito no evento
-    const existingRegistration = await Registration.findOne({ event: eventId, user: userId });
+  // Verifica se o usuário já está inscrito/solicitou no evento
+  const existingRegistration = await Registration.findOne({ event: eventId, user: userId });
 
     if (existingRegistration) {
       // Se já estiver inscrito, cancela a inscrição (deleta o documento)
@@ -32,25 +32,34 @@ export const toggleRegistration = async ({ eventId, userId, path }: ToggleRegist
       revalidatePath(path); // Atualiza a página para refletir a mudança
       return { message: 'Inscrição cancelada com sucesso.' };
     } else {
-      // Se não estiver inscrito, realiza a inscrição (cria um novo documento)
-      
-      // Antes de inscrever, vamos checar a capacidade do evento
-      const event = await Event.findById(eventId);
+      // Se não estiver inscrito, realiza a inscrição (ou pedido, dependendo da visibilidade)
+      const event = await Event.findById(eventId).populate('visibility', '_id name');
       if (!event) throw new Error('Evento não encontrado.');
+      const visibilityName: string | undefined = (event as any)?.visibility?.name;
 
-      const currentAttendees = await Registration.countDocuments({ event: eventId });
-      if (currentAttendees >= event.capacity) {
-        throw new Error('Não há mais vagas para este evento.');
+      if (visibilityName === 'Privado') {
+        // Em eventos privados, cria uma solicitação pendente
+        await Registration.create({
+          event: eventId,
+          user: userId,
+          status: 'pending',
+        });
+        revalidatePath(path);
+        return { message: 'Solicitação enviada! Aguarde aprovação do organizador.' };
+      } else {
+        // Eventos públicos e restritos: valida capacidade considerando apenas confirmados
+        const currentConfirmed = await Registration.countDocuments({ event: eventId, status: 'confirmed' });
+        if (event.capacity && currentConfirmed >= event.capacity) {
+          throw new Error('Não há mais vagas para este evento.');
+        }
+        await Registration.create({
+          event: eventId,
+          user: userId,
+          status: 'confirmed',
+        });
+        revalidatePath(path);
+        return { message: 'Inscrição realizada com sucesso!' };
       }
-
-      // Se houver vagas, cria a nova inscrição
-      await Registration.create({
-        event: eventId,
-        user: userId
-      });
-
-      revalidatePath(path); // Atualiza a página para refletir a mudança
-      return { message: 'Inscrição realizada com sucesso!' };
     }
   } catch (error) {
     handleError(error);
