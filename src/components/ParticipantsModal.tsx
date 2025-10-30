@@ -13,18 +13,21 @@ import { getEventRegistrationsAndInvitations } from '@/lib/actions/invitation.ac
 
 // Tipagem de Props
 type ParticipantsModalProps = {
-    eventId: string;
-    title: string;
-    participantCount: number;
-    attendancePercentage: number;
-    capacity: number;
-    participantsList: UnifiedParticipant[];
+        eventId: string;
+        title: string;
+        participantCount: number;
+        attendancePercentage: number;
+        capacity: number;
+        participantsList: UnifiedParticipant[];
+        organizerId?: string;
 }
 
 type UnifiedParticipant = {
-  _id: string;
-  name: string;
-  status: 'confirmed' | 'pending';
+    _id: string;
+    name: string;
+    status: 'confirmed' | 'pending';
+    kind?: 'registration' | 'invitation';
+    userId?: string; // presente quando kind === 'registration' de usuário
 };
 
 export const ParticipantsModal = ({ 
@@ -33,19 +36,22 @@ export const ParticipantsModal = ({
     participantCount,
     attendancePercentage,
     capacity,
-    participantsList
+    participantsList,
+    organizerId,
 }: ParticipantsModalProps) => {
 
     const [isOpen, setIsOpen] = useState(false);
 
     // Armazena a lista de usuários
-     const [list, setList] = useState<UnifiedParticipant[] | null>(null);
+    const [list, setList] = useState<UnifiedParticipant[] | null>(null);
     const [participants, setParticipants] = useState<ParticipantInfoParams[] | null>(null);
     const [isLoading, setIsLoading] = useState(false);
     const [hasLoaded, setHasLoaded] = useState(false);
     
     // Calcula quantos usuários mostrar na descrição
     const descriptionCount = participants ? participants.length : participantCount;
+
+    const pendingRequests = (participantsList || []).filter(p => p.status === 'pending' && p.kind === 'registration').length;
 
     // Função para buscar os dados
     const handleOpenChange = (open: boolean) => {
@@ -72,8 +78,13 @@ export const ParticipantsModal = ({
     const TriggerCard = (
         <Card className="bg-gray-800 border-gray-700 rounded-2xl cursor-pointer transition-colors hover:border-yellow-500 hover:shadow-lg">
             <CardHeader>
-                <CardTitle className="text-lg text-white">
-                    Participantes: {participantCount} / {capacity}
+                <CardTitle className="text-lg text-white flex flex-col items-center gap-3">
+                    <span>Participantes: {participantCount} / {capacity}</span>
+                    {pendingRequests > 0 && (
+                      <span className="text-xs font-bold rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30 px-2 py-0.5">
+                        {pendingRequests} pedido{pendingRequests > 1 ? 's' : ''} pendente{pendingRequests > 1 ? 's' : ''}
+                      </span>
+                    )}
                 </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -100,22 +111,50 @@ export const ParticipantsModal = ({
                     </DialogDescription>
                 </DialogHeader>
 
-                <div className="max-h-80 overflow-y-auto space-y-3 p-2 pr-4 custom-scrollbar">
-                    {participantsList && participantsList.length > 0 ? (
-                        participantsList.map(item => (
-                            <div key={item._id} className={`flex items-center gap-3 p-3 bg-gray-800 rounded-lg ${item.status === 'pending' && 'opacity-50'}`}>
+                                <div className="max-h-80 overflow-y-auto space-y-3 p-2 pr-4 custom-scrollbar">
+                                        {participantsList && participantsList.length > 0 ? (
+                                                participantsList.map(item => (
+                                                        <div key={item._id} className={`flex items-center gap-3 p-3 bg-gray-800 rounded-lg`}>
                                 <div className="h-10 w-10 flex items-center justify-center rounded-full bg-gray-700 flex-shrink-0">
-                                    {item.status === 'confirmed' ? (
+                                                                        {item.status === 'confirmed' ? (
                                       <User className="h-5 w-5 text-green-400" />
                                     ) : (
                                       <Clock className="h-5 w-5 text-yellow-400" />
                                     )}
                                 </div>
                                 <span className="font-semibold">{item.name}</span>
-                                {item.status === 'pending' && <span className="ml-auto text-xs text-yellow-400 font-bold">Pendente</span>}
+                                                                <div className="ml-auto flex items-center gap-2">
+                                                                    {item.status === 'pending' && item.kind === 'registration' && item.userId && organizerId && (
+                                                                        <>
+                                                                            <Button
+                                                                                size="sm"
+                                                                                onClick={async () => {
+                                                                                    const { acceptRegistration } = await import('@/lib/actions/registration.actions');
+                                                                                    await acceptRegistration({ eventId, organizerId, userId: item.userId, path: window.location.pathname });
+                                                                                }}
+                                                                                className="bg-green-600 hover:bg-green-700"
+                                                                            >
+                                                                                Aceitar
+                                                                            </Button>
+                                                                            <Button
+                                                                                size="sm"
+                                                                                variant="destructive"
+                                                                                onClick={async () => {
+                                                                                    const { rejectRegistration } = await import('@/lib/actions/registration.actions');
+                                                                                    await rejectRegistration({ eventId, organizerId, userId: item.userId, path: window.location.pathname });
+                                                                                }}
+                                                                            >
+                                                                                Rejeitar
+                                                                            </Button>
+                                                                        </>
+                                                                    )}
+                                                                    {item.status === 'pending' && item.kind !== 'registration' && (
+                                                                        <span className="text-xs text-yellow-400 font-bold">Pendente</span>
+                                                                    )}
+                                                                </div>
                             </div>
-                        ))
-                    ) : (
+                                                ))
+                                        ) : (
                         <p className="text-center text-gray-500 py-4">Nenhum participante ou convite pendente.</p>
                     )}
                 </div>

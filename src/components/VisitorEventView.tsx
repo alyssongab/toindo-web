@@ -27,6 +27,7 @@ type VisitorEventViewProps = {
   userId?: string;
   isEventCreator: boolean;
   initialIsJoined: boolean;
+  initialRegistrationStatus?: 'pending' | 'confirmed';
   relatedEvents: { data: IEvent[], totalPages: number };
   searchParams: { [key: string]: string | string[] | undefined };
   invitation?: IInvitation | null;
@@ -38,6 +39,7 @@ export const VisitorEventView = ({
   userId,
   isEventCreator,
   initialIsJoined,
+  initialRegistrationStatus,
   relatedEvents,
   searchParams,
   invitation,
@@ -229,7 +231,7 @@ export const VisitorEventView = ({
                       </div>
                     ) : (
                       isEventCreator ? ( <OrganizerActionCard event={event} /> ) 
-                      : ( userId && <ActionCard event={event} userId={userId} initialIsJoined={initialIsJoined} /> )
+                      : ( userId && <ActionCard event={event} userId={userId} initialIsJoined={initialIsJoined} registrationStatus={initialRegistrationStatus} /> )
                     )}
                 </>
                 )}

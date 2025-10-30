@@ -36,6 +36,7 @@ const EventDetailsPage = async ({ params, searchParams }: SearchParamProps) => {
   const isEventCreator = userId ? userId === event.organizer._id.toString() : false;
   const existingRegistration = userId ? await Registration.findOne({ event: id, user: userId }) : null;
   const initialIsJoined = !!existingRegistration;
+  const initialRegistrationStatus: 'pending' | 'confirmed' | undefined = existingRegistration?.status;
 
   const relatedEvents = await getRelatedEventsByCategory({
     categoryId: event.category._id,
@@ -111,6 +112,7 @@ const invitationsResult = (isEventCreator && userId)
     userId,
     isEventCreator,
     initialIsJoined,
+    initialRegistrationStatus,
     relatedEvents,
     searchParams: resolvedSearchParams,
     invitation,

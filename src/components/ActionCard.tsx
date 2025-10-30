@@ -3,7 +3,7 @@
 import { useTransition, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Check, Share2 } from "lucide-react";
+import { Check, Share2, Clock } from "lucide-react";
 import { IEvent } from "@/models/event";
 import { toggleRegistration } from "@/lib/actions/registration.actions";
 import { usePathname } from "next/navigation";
@@ -13,9 +13,10 @@ type ActionCardProps = {
   event: IEvent;
   userId: string;
   initialIsJoined: boolean;
+  registrationStatus?: 'pending' | 'confirmed';
 }
 
-export const ActionCard = ({ event, userId, initialIsJoined }: ActionCardProps) => {
+export const ActionCard = ({ event, userId, initialIsJoined, registrationStatus }: ActionCardProps) => {
   const [isPending, startTransition] = useTransition();
   const pathname = usePathname();
   
@@ -77,15 +78,27 @@ export const ActionCard = ({ event, userId, initialIsJoined }: ActionCardProps) 
             {isPending ? 'Processando...' : (isPrivate ? 'Pedir para participar' : 'Participar do Evento')}
           </Button>
         ) : (
-          <Button
-            variant="outline"
-            className="w-full text-yellow-500 border-yellow-500 bg-transparent hover:bg-yellow-500/10 hover:text-yellow-400"
-            onClick={handleJoin}
-            disabled={isPending}
-          >
-            <Check className="h-4 w-4 mr-2" />
-            {isPending ? 'Cancelando...' : 'Participação Confirmada'}
-          </Button>
+          registrationStatus === 'pending' ? (
+            <Button
+              variant="outline"
+              className="w-full text-amber-500 border-amber-500 bg-transparent hover:bg-amber-500/10 hover:text-amber-400"
+              onClick={handleJoin}
+              disabled={isPending}
+            >
+              <Clock className="h-4 w-4 mr-2" />
+              {isPending ? 'Cancelando...' : 'Solicitação enviada'}
+            </Button>
+          ) : (
+            <Button
+              variant="outline"
+              className="w-full text-yellow-500 border-yellow-500 bg-transparent hover:bg-yellow-500/10 hover:text-yellow-400"
+              onClick={handleJoin}
+              disabled={isPending}
+            >
+              <Check className="h-4 w-4 mr-2" />
+              {isPending ? 'Cancelando...' : 'Participação Confirmada'}
+            </Button>
+          )
         )}
         
         <Button 

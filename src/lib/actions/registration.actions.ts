@@ -80,3 +80,49 @@ export async function deleteRegistration({ eventId, userId, path }: DeleteRegist
     handleError(error);
   }
 }
+
+type UpdateRegistrationStatusParams = {
+  eventId: string;
+  organizerId: string;
+  userId: string;
+  status: 'confirmed' | 'denied';
+  path: string;
+}
+
+export async function updateRegistrationStatus({ eventId, organizerId, userId, status, path }: UpdateRegistrationStatusParams) {
+  try {
+    await connectToDatabase();
+
+    const event = await Event.findById(eventId).select('organizer capacity');
+    if (!event) throw new Error('Evento não encontrado.');
+    if (String(event.organizer) !== organizerId) {
+      throw new Error('Apenas o organizador pode gerenciar solicitações.');
+    }
+
+    if (status === 'confirmed') {
+      // Confirma a solicitação pendente
+      const reg = await Registration.findOneAndUpdate(
+        { event: eventId, user: userId, status: 'pending' },
+        { $set: { status: 'confirmed' } },
+        { new: true }
+      );
+      if (!reg) throw new Error('Solicitação não encontrada ou já processada.');
+    } else {
+      // denied -> exclui a pendência
+      await Registration.deleteOne({ event: eventId, user: userId, status: 'pending' });
+    }
+
+    revalidatePath(path);
+    return { success: true };
+  } catch (error) {
+    return { success: false, message: handleError(error) };
+  }
+}
+
+export async function acceptRegistration(params: Omit<UpdateRegistrationStatusParams, 'status'>) {
+  return updateRegistrationStatus({ ...params, status: 'confirmed' });
+}
+
+export async function rejectRegistration(params: Omit<UpdateRegistrationStatusParams, 'status'>) {
+  return updateRegistrationStatus({ ...params, status: 'denied' });
+}

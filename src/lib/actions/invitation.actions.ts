@@ -287,9 +287,11 @@ export async function getEventRegistrationsAndInvitations(eventId: string) {
         if (reg.user) {
           const user = reg.user as { _id: unknown; name: string; email: string };
           return {
-            _id: String(user._id),
+            _id: String(reg._id),
             name: user.name,
             status,
+            kind: 'registration' as const,
+            userId: String(user._id),
           };
         }
         if ((reg as { guestIdentifier?: string }).guestIdentifier) {
@@ -297,21 +299,23 @@ export async function getEventRegistrationsAndInvitations(eventId: string) {
             _id: String(reg._id),
             name: (reg as { guestIdentifier?: string }).guestIdentifier as string,
             status,
+            kind: 'registration' as const,
           };
         }
         return null;
       })
-      .filter((x): x is { _id: string; name: string; status: 'confirmed' | 'pending' } => Boolean(x));
+      .filter((x): x is { _id: string; name: string; status: 'confirmed' | 'pending'; kind: 'registration'; userId?: string } => Boolean(x));
 
     // 4. Mapeia os convites pendentes para o mesmo formato padrão
     const pendingGuests = pendingInvitations.map(inv => ({
       _id: String(inv._id),
       name: 'Convite pendente',
       status: 'pending' as const,
+      kind: 'invitation' as const,
     }));
 
     // 5. Retorna as duas listas juntas
-    return JSON.parse(JSON.stringify([...confirmedParticipants, ...pendingGuests]));
+  return JSON.parse(JSON.stringify([...confirmedParticipants, ...pendingGuests]));
 
   } catch (error) {
     handleError(error);

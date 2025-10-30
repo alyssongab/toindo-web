@@ -15,7 +15,7 @@ import { IInvitation } from '@/models/invitation';
 import { InvitationsModal } from './InvitationsModal';
 import EventMap from '@/components/EventMap';
 
-type UnifiedParticipant = { _id: string; name: string; status: 'confirmed' | 'pending'; };
+type UnifiedParticipant = { _id: string; name: string; status: 'confirmed' | 'pending'; kind?: 'registration' | 'invitation'; userId?: string };
 
 
 const DEFAULT_EVENT_IMAGE = '/images/default-event.png'; 
@@ -176,13 +176,14 @@ export const OrganizerEventView = ({
                 )}
 
                 {hasCapacity && (
-                  <ParticipantsModal
+          <ParticipantsModal
                       eventId={event._id}
                       title={event.title}
                       participantCount={participantCount}
                       attendancePercentage={attendancePercentage}
                       capacity={capacity}
-                      participantsList={participantsList}
+            participantsList={participantsList}
+            organizerId={userId}
                   />
                 )}
 
