@@ -11,6 +11,7 @@ export type CreateEventParams = {
     price: string
     isFree: boolean
     capacity: number
+    visibility?: string
   }
   path: string
 }
@@ -28,6 +29,7 @@ export type UpdateEventParams = {
     price: string
     isFree: boolean
     capacity: number
+    visibility?: string
   }
   path: string
 }

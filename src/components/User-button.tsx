@@ -63,13 +63,13 @@ const UserButton = () => {
       ) : (
         <div className="flex justify-end p-2 sm:p-4 gap-2 sm:gap-4">
           {/* login */}
-          <Link href="sign-in">
+          <Link href="/sign-in">
             <Button className="bg-azul-2 text-white cursor-pointer hover:bg-azul-1 text-xs sm:text-sm px-3 sm:px-4 py-1 sm:py-2 h-7 sm:h-auto">
               Entrar
             </Button>
           </Link>
           {/* cadastro */}
-          {/* <Link href="sign-up" className="hover:cursor-pointer">
+          {/* <Link href="/sign-up" className="hover:cursor-pointer">
             <Button className="bg-azul-2 text-white cursor-pointer hover:bg-azul-1 text-xs sm:text-sm px-2 sm:px-4 py-1 sm:py-2 h-7 sm:h-auto">
               Cadastrar
             </Button>

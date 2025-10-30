@@ -128,7 +128,7 @@ export const InvitationsModal = ({ eventId, invitations }: InvitationsModalProps
         <div className="max-h-80 overflow-y-auto space-y-3 p-1 pr-4 custom-scrollbar">
           {invitations.map(invitation => (
             <div key={invitation._id} className="flex items-center justify-between gap-3 p-3 bg-gray-800 rounded-lg">
-              <span className="font-semibold truncate">{invitation.guestIdentifier}</span>
+              <span className="font-semibold truncate">Convite • {invitation.token.slice(0, 6)}…</span>
               <div className="flex items-center gap-3 ml-auto">
                 <StatusBadge status={invitation.status} />
 
@@ -157,7 +157,7 @@ export const InvitationsModal = ({ eventId, invitations }: InvitationsModalProps
                     <AlertDialogHeader>
                       <AlertDialogTitle className="text-white">Excluir Convite?</AlertDialogTitle>
                       <AlertDialogDescription className="text-gray-400">
-                        Isso excluirá permanentemente o convite para <strong>{invitation.guestIdentifier}</strong>. Se a vaga estava reservada, ela será liberada.
+                        Isso excluirá permanentemente este convite. Se a vaga estava reservada, ela será liberada.
                       </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>

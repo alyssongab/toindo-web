@@ -35,7 +35,9 @@ export const toggleRegistration = async ({ eventId, userId, path }: ToggleRegist
       // Se não estiver inscrito, realiza a inscrição (ou pedido, dependendo da visibilidade)
       const event = await Event.findById(eventId).populate('visibility', '_id name');
       if (!event) throw new Error('Evento não encontrado.');
-      const visibilityName: string | undefined = (event as any)?.visibility?.name;
+      const visibilityName: string | undefined = (
+        (event as { visibility?: { name?: string } }).visibility?.name
+      );
 
       if (visibilityName === 'Privado') {
         // Em eventos privados, cria uma solicitação pendente

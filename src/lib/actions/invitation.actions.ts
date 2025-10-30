@@ -8,11 +8,12 @@ import User from '@/models/user'
 import Registration from '@/models/registration';
 import { revalidatePath } from 'next/cache';
 import crypto from 'crypto';
+import { getServerSession } from 'next-auth';
+import { authOptions } from '@/lib/auth';
 
 type CreateInvitationParams = {
   eventId: string;
   organizerId: string;
-  guestIdentifier: string; // "Nome Sobrenome"
   path: string;
 }
 
@@ -21,7 +22,7 @@ type DeleteInvitationParams = {
   path: string;
 }
 
-export async function createInvitation({ eventId, organizerId, guestIdentifier, path }: CreateInvitationParams) {
+export async function createInvitation({ eventId, organizerId, path }: CreateInvitationParams) {
   try {
     await connectToDatabase();
 
@@ -30,24 +31,8 @@ export async function createInvitation({ eventId, organizerId, guestIdentifier, 
       throw new Error('A variável de ambiente NEXT_PUBLIC_URL não está configurada.');
     }
 
-    
-    // Busca por um convite existente para o mesmo evento e mesmo nome de convidado.
-    const existingInvitation = await Invitation.findOne({ 
-      event: eventId, 
-      guestIdentifier: guestIdentifier.trim() 
-    });
-
-    if (existingInvitation) {
-      const now = new Date();
-      // Verifica se o convite encontrado ainda está válido (não expirou e está pendente).
-      const isStillValid = existingInvitation.status === 'pending' && new Date(existingInvitation.expiresAt) > now;
-
-      if (isStillValid) {
-        // Se estiver ativo, retorna um erro amigável, impedindo a criação de um novo e guia o organizador.
-        throw new Error(`Já existe um convite ativo para "${guestIdentifier.trim()}". Se for outra pessoa, use um nome diferente.`);
-      }
-      //Se o convite encontrado estiver expirado, aceito ou negado, a função continuará para criar um novo.
-    }
+    // Removemos a exigência de convidado nominal (guestIdentifier).
+    // Agora, o organizador gera um link genérico e compartilha com quem quiser.
 
     // Validações
     const event = await Event.findById(eventId);
@@ -92,7 +77,6 @@ export async function createInvitation({ eventId, organizerId, guestIdentifier, 
     const newInvitation = await Invitation.create({
       event: eventId,
       organizer: organizerId,
-      guestIdentifier,
       token,
       expiresAt,
     });
@@ -225,6 +209,9 @@ export async function respondToInvitation({ token, response, path }: RespondToIn
   try {
     await connectToDatabase();
 
+  // Obtém o usuário logado; agora convites são aceitos por contas existentes
+  const session = await getServerSession(authOptions);
+
     // 1. Validações de segurança
     const invitation = await Invitation.findOne({ token });
 
@@ -258,11 +245,13 @@ export async function respondToInvitation({ token, response, path }: RespondToIn
       // ATUALIZA o status do convite
       await Invitation.findByIdAndUpdate(invitation._id, { status: 'accepted' });
       
-      // CRIA a inscrição (Registration) para o convidado
-      await Registration.create({
-        event: invitation.event,
-        guestIdentifier: invitation.guestIdentifier,
-      });
+      // CRIA a inscrição (Registration) vinculada ao usuário logado
+      const userId = session?.user?.id;
+      if (!userId) throw new Error('É necessário estar logado para aceitar um convite.');
+      const existing = await Registration.findOne({ event: invitation.event, user: userId });
+      if (!existing) {
+        await Registration.create({ event: invitation.event, user: userId });
+      }
 
     } else { // Se a resposta for 'denied'
       // Apenas atualiza o status, liberando a vaga
@@ -292,30 +281,33 @@ export async function getEventRegistrationsAndInvitations(eventId: string) {
       .lean();
 
     // 3. Mapeia as inscrições confirmadas para um formato padrão
-    const confirmedParticipants = registrations.map(reg => {
-      if (reg.user) { // Inscrição de um usuário da plataforma
-        const user = reg.user as { _id: object, name: string, email: string };
-        return { 
-          _id: String(user._id), 
-          name: user.name, 
-          status: (reg as any).status === 'pending' ? 'pending' as const : 'confirmed' as const
-        };
-      } 
-      if (reg.guestIdentifier) { // Inscrição de um convidado que aceitou
-        return { 
-          _id: String(reg._id), 
-          name: reg.guestIdentifier, 
-          status: (reg as any).status === 'pending' ? 'pending' as const : 'confirmed' as const
-        };
-      }
-      return null;
-    }).filter(Boolean);
+    const confirmedParticipants = registrations
+      .map((reg) => {
+        const status = reg.status === 'pending' ? 'pending' as const : 'confirmed' as const;
+        if (reg.user) {
+          const user = reg.user as { _id: unknown; name: string; email: string };
+          return {
+            _id: String(user._id),
+            name: user.name,
+            status,
+          };
+        }
+        if ((reg as { guestIdentifier?: string }).guestIdentifier) {
+          return {
+            _id: String(reg._id),
+            name: (reg as { guestIdentifier?: string }).guestIdentifier as string,
+            status,
+          };
+        }
+        return null;
+      })
+      .filter((x): x is { _id: string; name: string; status: 'confirmed' | 'pending' } => Boolean(x));
 
     // 4. Mapeia os convites pendentes para o mesmo formato padrão
     const pendingGuests = pendingInvitations.map(inv => ({
       _id: String(inv._id),
-      name: inv.guestIdentifier,
-      status: 'pending' as const, // Adicionamos o status
+      name: 'Convite pendente',
+      status: 'pending' as const,
     }));
 
     // 5. Retorna as duas listas juntas

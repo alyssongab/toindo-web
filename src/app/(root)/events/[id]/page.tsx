@@ -6,6 +6,8 @@ import { authOptions } from "@/lib/auth";
 import Registration from "@/models/registration";
 import { OrganizerEventView } from '@/components/OrganizerEventView';
 import { VisitorEventView } from '@/components/VisitorEventView';
+import InvitePreview from '@/components/InvitePreview';
+import RestrictedNotice from '@/components/RestrictedNotice';
 import { getEventRegistrationsAndInvitations, getInvitationsByEvent, getInvitationByToken } from '@/lib/actions/invitation.actions';
 
 
@@ -64,14 +66,30 @@ const invitationsResult = (isEventCreator && userId)
         inviteError = invitationResult?.error;
     }
 
+  // Se há convite e o usuário não está logado: mostrar prévia limitada e CTA para login/cadastro
+  if (inviteToken && !userId) {
+    // Reconstrói a URL relativa com o token para callback
+    const qs = new URLSearchParams();
+    Object.entries(resolvedSearchParams).forEach(([k, v]) => {
+      if (Array.isArray(v)) v.forEach((val) => qs.append(k, String(val)));
+      else if (v) qs.set(k, String(v));
+    });
+    const relativeUrl = `/events/${id}${qs.toString() ? `?${qs.toString()}` : ''}`;
+    return (
+      <InvitePreview event={event} callbackUrl={relativeUrl} />
+    );
+  }
+
   // Access control for 'Restrito'
-  const visibilityName: string | undefined = (event as any)?.visibility?.name;
+  const visibilityName: string | undefined = (
+    (event as { visibility?: { name?: string } } | null | undefined)?.visibility?.name
+  );
   const isRestricted = visibilityName === 'Restrito';
   if (isRestricted && !isEventCreator) {
     const hasRegistration = !!existingRegistration;
     const hasValidInvite = !!invitation && !inviteError;
     if (!hasRegistration && !hasValidInvite) {
-      notFound();
+      return <RestrictedNotice title={event.title} />
     }
   }
 

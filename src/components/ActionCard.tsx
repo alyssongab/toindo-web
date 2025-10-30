@@ -61,7 +61,9 @@ export const ActionCard = ({ event, userId, initialIsJoined }: ActionCardProps) 
     }
   };
 
-  const isPrivate = (event as any)?.visibility?.name === 'Privado';
+  const isPrivate = (
+    (event as { visibility?: { name?: string } }).visibility?.name === 'Privado'
+  );
   return (
      <Card className="bg-gray-800 border-gray-700 rounded-2xl">
       <CardContent className="p-4 md:p-6 flex flex-col gap-4">

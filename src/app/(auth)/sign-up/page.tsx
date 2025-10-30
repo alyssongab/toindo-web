@@ -21,7 +21,7 @@ import { FaGithub } from "react-icons/fa";
 import { FcGoogle } from "react-icons/fc";
 import React, { useState } from 'react'
 import { toast } from "sonner";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { TriangleAlert } from "lucide-react";
 import { signIn } from "next-auth/react";
 
@@ -35,6 +35,8 @@ const SignUp = () => {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState(null);
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const callbackUrl = searchParams.get('callbackUrl') || '/home';
 
 const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -50,7 +52,7 @@ const handleSubmit = async (e: React.FormEvent) => {
     if (res.ok) {
       setPending(false);
       toast.success(data.message);
-      router.push("/sign-in");
+  router.push(`/sign-in?callbackUrl=${encodeURIComponent(callbackUrl)}`);
     } else if (res.status === 400) {
       setError(data.message);
       setPending(false);
@@ -65,7 +67,7 @@ const handleSubmit = async (e: React.FormEvent) => {
     value: "github" | "google"
   ) => {
     event.preventDefault();
-    signIn(value, { callbackUrl: "/home" });
+    signIn(value, { callbackUrl });
   }
 
   return (
@@ -152,7 +154,7 @@ const handleSubmit = async (e: React.FormEvent) => {
                   Você já tem uma conta?
                   <Link
                     className="text-sky-700 ml-2 sm:ml-4 hover:underline cursor-pointer break-words"
-                    href="sign-in"
+                    href={`/sign-in?callbackUrl=${encodeURIComponent(callbackUrl)}`}
                   >
                     Fazer login {" "}
                   </Link>

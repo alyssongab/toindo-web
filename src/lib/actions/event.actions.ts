@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache'
 
 import { connectToDatabase } from '@/lib/mongodb'
 import Event, { IEvent } from '@/models/event'
+import Visibility from '@/models/visibility'
 import User from '@/models/user'
 import { handleError } from '@/lib/utils'
 import Category from '@/models/category'
@@ -30,7 +31,7 @@ const populateEvent = (query: any) => {
   return query
     .populate({ path: 'organizer', model: User, select: '_id name' })
     .populate({ path: 'category', model: Category, select: '_id name' })
-    .populate({ path: 'visibility', select: '_id name' })
+    .populate({ path: 'visibility', model: Visibility, select: '_id name' })
 }
 
 // CREATE
@@ -41,9 +42,8 @@ export async function createEvent({ userId, event, path }: CreateEventParams) {
     const organizer = await User.findById(userId)
     if (!organizer) throw new Error('Organizador não encontrado')
 
-    // Resolve visibility robustly: accept ObjectId, resolve by name, or upsert known names; fallback to Público
+    // Resolve visibility robustly: accept ObjectId, resolve by name, or upsert known names; fallback para "Público"
     let visibilityId = event.visibility as unknown as string | undefined;
-    const Visibility = (await import('@/models/visibility')).default;
     const ensurePublico = async () => {
       let pub = await Visibility.findOne({ name: 'Público' });
       if (!pub) pub = await Visibility.create({ name: 'Público' });
@@ -88,7 +88,6 @@ export async function updateEvent({ userId, event, path }: UpdateEventParams) {
     // Resolve visibility as in create
     let visibilityId = event.visibility as unknown as string | undefined;
     {
-      const Visibility = (await import('@/models/visibility')).default;
       const ensurePublico = async () => {
         let pub = await Visibility.findOne({ name: 'Público' });
         if (!pub) pub = await Visibility.create({ name: 'Público' });
@@ -183,9 +182,8 @@ export async function getAllEvents({ query, limit = 6, page, category }: GetAllE
 
     const titleCondition = query ? { title: { $regex: query, $options: 'i' } } : {}
     const categoryCondition = category ? await getCategoryByName(category) : null
-    // Exclude 'Restrito' events from public listings
-    const Visibility = (await import('@/models/visibility')).default;
-    const restrito = await Visibility.findOne({ name: 'Restrito' });
+  // Exclude 'Restrito' events from public listings
+  const restrito = await Visibility.findOne({ name: 'Restrito' });
     const excludeRestricted = restrito ? { visibility: { $ne: restrito._id } } : {};
     const conditions = {
       $and: [titleCondition, categoryCondition ? { category: categoryCondition._id } : {}, excludeRestricted],

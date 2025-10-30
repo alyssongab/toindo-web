@@ -21,7 +21,7 @@ import Link from "next/link";
 import React from 'react'
 import { useState } from "react";
 import { signIn } from "next-auth/react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { TriangleAlert } from "lucide-react";
 import AuthLayout from "@/components/AuthLayout";
@@ -33,6 +33,8 @@ const SignIn = () => {
   const [pending, setPending] = useState(false);
   const router = useRouter();
   const [error, setError] = useState("");
+  const searchParams = useSearchParams();
+  const callbackUrl = searchParams.get('callbackUrl') || '/home';
   
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -43,7 +45,7 @@ const SignIn = () => {
       password,
     });
     if (res?.ok) {
-      router.push("/");
+      router.push(callbackUrl);
       toast.success("Login realizado com sucesso");
     } else if (res?.status === 401) {
       setError("Credenciais inválidas");
@@ -58,7 +60,7 @@ const SignIn = () => {
     value: "github" | "google"
   ) => {
     event.preventDefault();
-    signIn(value, { callbackUrl: "/home" });
+    signIn(value, { callbackUrl });
   }
   
   return (
@@ -127,7 +129,7 @@ const SignIn = () => {
                   Sem conta? Crie uma nova.
                   <Link
                     className="text-sky-700 ml-1 sm:ml-2 md:ml-4 hover:underline cursor-pointer break-words"
-                    href="sign-up"
+                    href={`/sign-up?callbackUrl=${encodeURIComponent(callbackUrl)}`}
                   >
                     Criar conta
                   </Link>

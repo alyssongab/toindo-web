@@ -6,7 +6,7 @@ export interface IInvitation extends Document {
   _id: string;
   event: IEvent;                     
   organizer: IUser;                  
-  guestIdentifier: string;
+  guestIdentifier?: string;
   status: 'pending' | 'accepted' | 'denied' | 'expired';
   token: string;
   expiresAt: Date;
@@ -18,7 +18,7 @@ export interface IInvitation extends Document {
 const InvitationSchema = new Schema({
   event: { type: Schema.Types.ObjectId, ref: 'Event', required: true },
   organizer: { type: Schema.Types.ObjectId, ref: 'User', required: true },
-  guestIdentifier: { type: String, required: true },
+  guestIdentifier: { type: String, required: false },
   status: { 
     type: String, 
     enum: ['pending', 'accepted', 'denied', 'expired'], 

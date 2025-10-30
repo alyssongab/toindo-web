@@ -108,7 +108,9 @@ export const VisitorEventView = ({
                 <div className="mt-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                   <h1 className="text-4xl md:text-5xl font-bold text-gray-800">{event.title}</h1>
                   {(() => {
-                    const vName: string | undefined = (event as any)?.visibility?.name;
+                    const vName: string | undefined = (
+                      (event as { visibility?: { name?: string } }).visibility?.name
+                    );
                     const isPublic = vName === 'Público' || !vName;
                     const isPrivate = vName === 'Privado';
                     const isRestricted = vName === 'Restrito';

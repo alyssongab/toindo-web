@@ -53,7 +53,7 @@ const Navbar = () => {
           {/* nav e auth para desktop (md pra cima) */}
           <div className="hidden md:flex md:items-center md:gap-8">
             {/* Links de navegação */}
-            <Link href="/" className="text-sm font-medium text-white hover:text-slate-400 transition-colors">
+            <Link href="/home" className="text-sm font-medium text-white hover:text-slate-400 transition-colors">
               Home
             </Link>
             <Link href="#" className="text-sm font-medium text-white hover:text-slate-400 transition-colors">

@@ -96,7 +96,9 @@ const Card = ({ event, collectionType = 'All_Events', userId }: CardProps) => {
       
       <div className="flex flex-1 flex-col gap-3 p-4">
         {(() => {
-          const vName: string | undefined = (event as any)?.visibility?.name;
+          const vName: string | undefined = (
+            (event as { visibility?: { name?: string } }).visibility?.name
+          );
           const isPublic = vName === 'Público' || !vName;
           const isPrivate = vName === 'Privado';
           const isRestricted = vName === 'Restrito';

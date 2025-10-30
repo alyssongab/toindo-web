@@ -13,7 +13,6 @@ import { usePathname, useRouter  } from "next/navigation";
 import { toast } from "sonner";
 import { UserPlus, Copy } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
 import { createInvitation } from "@/lib/actions/invitation.actions";
 
 type OrganizerActionCardProps = {
@@ -25,7 +24,6 @@ export const OrganizerActionCard = ({ event, userId }: OrganizerActionCardProps)
   const [isSharing, setIsSharing] = useState(false);
 
   const [isPending, startTransition] = useTransition();
-  const [guestName, setGuestName] = useState('');
   const [invitationLink, setInvitationLink] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const pathname = usePathname();
@@ -55,21 +53,18 @@ export const OrganizerActionCard = ({ event, userId }: OrganizerActionCardProps)
     }
   };
 
-  const handleCreateInvitation = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!userId || !guestName.trim()) return;
-
+  const handleCreateInvitation = async () => {
+    if (!userId) return;
     startTransition(async () => {
       const result = await createInvitation({
         eventId: event._id,
         organizerId: userId,
-        guestIdentifier: guestName.trim(),
         path: pathname,
       });
 
       if (result?.success && result.link) {
         setInvitationLink(result.link);
-        toast.success(`Convite criado para ${guestName.trim()}!`);
+        toast.success('Link de convite criado!');
         router.refresh();
       } else {
         toast.error(result?.message || 'Ocorreu um erro ao criar o convite.');
@@ -81,7 +76,6 @@ export const OrganizerActionCard = ({ event, userId }: OrganizerActionCardProps)
   const onModalOpenChange = (open: boolean) => {
     setIsModalOpen(open);
     if (!open) {
-      setGuestName('');
       setInvitationLink('');
     }
   };
@@ -129,33 +123,25 @@ export const OrganizerActionCard = ({ event, userId }: OrganizerActionCardProps)
         <DialogHeader>
           <DialogTitle>Criar Convite</DialogTitle>
           <DialogDescription>
-            Gere um link especial para convidar alguém para o seu evento.
+            Gere um link de convite para compartilhar com quem você quiser.
           </DialogDescription>
         </DialogHeader>
         
         {!invitationLink ? (
-          <form onSubmit={handleCreateInvitation} className="flex flex-col gap-4 py-4">
-            <Input
-              type="text"
-              placeholder="Digite o nome e sobrenome do convidado"
-              value={guestName}
-              onChange={(e) => setGuestName(e.target.value)}
-              className="bg-gray-700 border-gray-600"
-              required
-            />
-            <Button type="submit" disabled={isPending} className="bg-yellow-500 text-black hover:bg-yellow-600">
+          <div className="flex flex-col gap-4 py-4">
+            <Button onClick={handleCreateInvitation} disabled={isPending} className="bg-yellow-500 text-black hover:bg-yellow-600">
               {isPending ? 'Gerando link...' : 'Gerar Link de Convite'}
             </Button>
-          </form>
+          </div>
         ) : (
           <div className="flex flex-col gap-4 py-4">
             <p className="text-sm text-gray-400">Link gerado com sucesso! Envie para seu convidado.</p>
             <div className="flex items-center gap-2">
-              <Input
+              <input
                 type="text"
                 value={invitationLink}
                 readOnly
-                className="bg-gray-900 border-gray-700 text-gray-300"
+                className="bg-gray-900 border-gray-700 text-gray-300 rounded-md px-3 py-2 w-full"
               />
               <Button size="icon" onClick={copyToClipboard}>
                 <Copy className="h-4 w-4" />

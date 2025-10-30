@@ -125,7 +125,9 @@ export default function EventForm({ userId, type, event, eventId, categories }: 
         // Para o UI de múltiplas categorias, envolva a existente em array
         category: event.category?._id ?? '',
         locationData: event.locationData || null,
-        visibility: (event as any)?.visibility?.name || 'Público'
+        visibility: (
+          (event as { visibility?: { name?: string } })?.visibility?.name || 'Público'
+        )
       }
   : { // Valores padrão para o modo 'Create'
         title: "",
