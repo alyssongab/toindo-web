@@ -4,7 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import MobileNav from './MobileNav';
 import UserButton from '@/components/User-button';
-import { Button } from './ui/button';
+// import { Button } from './ui/button';
 
 const Navbar = () => {
   // return (
@@ -32,7 +32,7 @@ const Navbar = () => {
   //   </nav>
   // );
   return (
-    <nav className="sticky top-0 z-50 w-full border-b border-border/40 bg-gray-800">
+    <nav className="sticky top-0 z-50 w-full bg-gray-800">
       <div className="mx-auto px-4">
         <div className='flex h-16 items-center justify-between'>
           {/* Logo */}
@@ -56,10 +56,10 @@ const Navbar = () => {
             <Link href="/home" className="text-sm font-medium text-white hover:text-slate-400 transition-colors">
               Home
             </Link>
-            <Link href="#" className="text-sm font-medium text-white hover:text-slate-400 transition-colors">
+            <Link href="/about" className="text-sm font-medium text-white hover:text-slate-400 transition-colors">
               Sobre
             </Link>
-            <Link href="#" className="text-sm font-medium text-white hover:text-slate-400 transition-colors">
+            <Link href="/contact" className="text-sm font-medium text-white hover:text-slate-400 transition-colors">
               Contato
             </Link>
             

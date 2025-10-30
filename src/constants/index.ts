@@ -17,6 +17,16 @@ export const sidebarLinks = [
     route: '/my-events',
     label: 'Meus eventos',
   },
+  {
+    imgURL: '/icons/users.svg',
+    route: '/about',
+    label: 'Sobre',
+  },
+  {
+    imgURL: '/icons/map-pin.svg',
+    route: '/contact',
+    label: 'Contato',
+  },
 ];
 
 export const slides = [

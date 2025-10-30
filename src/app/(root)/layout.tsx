@@ -5,7 +5,6 @@ import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 
 import Navbar from '@/components/Navbar';
-import NavbarEvents from '@/components/NavbarEvents';
 
 const RootLayout = async ({children}: {children: ReactNode}) => {
 
@@ -13,7 +12,7 @@ const RootLayout = async ({children}: {children: ReactNode}) => {
 
   return (
     <main className="relative min-h-screen">
-      <div><NavbarEvents/></div>
+      <div><Navbar/></div>
 
       <div className="flex flex-col lg:flex-row">
         {session && (
