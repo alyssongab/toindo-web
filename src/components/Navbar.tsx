@@ -6,7 +6,12 @@ import MobileNav from './MobileNav';
 import UserButton from '@/components/User-button';
 // import { Button } from './ui/button';
 
-const Navbar = () => {
+type NavbarProps = {
+  // When false, hides the desktop navigation links (keeps logo and user button).
+  showDesktopNavLinks?: boolean;
+};
+
+const Navbar = ({ showDesktopNavLinks = true }: NavbarProps) => {
   // return (
   //   <nav className="flex-between z-50 sticky top-0 w-full bg-slate-100 px-4 sm:px-6 lg:px-8 py-2 lg:py-3">
   //     <Link href="/" className="flex items-center gap-1">
@@ -52,18 +57,22 @@ const Navbar = () => {
 
           {/* nav e auth para desktop (md pra cima) */}
           <div className="hidden md:flex md:items-center md:gap-8">
-            {/* Links de navegação */}
-            <Link href="/home" className="text-sm font-medium text-white hover:text-slate-400 transition-colors">
-              Home
-            </Link>
-            <Link href="/about" className="text-sm font-medium text-white hover:text-slate-400 transition-colors">
-              Sobre
-            </Link>
-            <Link href="/contact" className="text-sm font-medium text-white hover:text-slate-400 transition-colors">
-              Contato
-            </Link>
-            
-            {/* botao usuario para desktop */}
+            {/* Links de navegação (somente quando não há Sidebar em desktop) */}
+            {showDesktopNavLinks && (
+              <>
+                <Link href="/home" className="text-sm font-medium text-white hover:text-slate-400 transition-colors">
+                  Home
+                </Link>
+                <Link href="/about" className="text-sm font-medium text-white hover:text-slate-400 transition-colors">
+                  Sobre
+                </Link>
+                <Link href="/contact" className="text-sm font-medium text-white hover:text-slate-400 transition-colors">
+                  Contato
+                </Link>
+              </>
+            )}
+
+            {/* Botão do usuário para desktop */}
             <UserButton />
           </div>
 

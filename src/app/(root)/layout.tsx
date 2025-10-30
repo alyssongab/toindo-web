@@ -12,7 +12,7 @@ const RootLayout = async ({children}: {children: ReactNode}) => {
 
   return (
     <main className="relative min-h-screen">
-      <div><Navbar/></div>
+      <div><Navbar showDesktopNavLinks={!session} /></div>
 
       <div className="flex flex-col lg:flex-row">
         {session && (

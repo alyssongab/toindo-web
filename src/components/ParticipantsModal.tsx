@@ -129,8 +129,19 @@ export const ParticipantsModal = ({
                                                                             <Button
                                                                                 size="sm"
                                                                                 onClick={async () => {
-                                                                                    const { acceptRegistration } = await import('@/lib/actions/registration.actions');
-                                                                                    await acceptRegistration({ eventId, organizerId, userId: item.userId, path: window.location.pathname });
+                                                                                    await fetch('/api/registrations/decide', {
+                                                                                        method: 'POST',
+                                                                                        headers: { 'Content-Type': 'application/json' },
+                                                                                        body: JSON.stringify({
+                                                                                            eventId,
+                                                                                            organizerId,
+                                                                                            userId: item.userId,
+                                                                                            decision: 'accept',
+                                                                                            path: window.location.pathname,
+                                                                                        }),
+                                                                                    });
+                                                                                    // Optionally refresh UI
+                                                                                    window.location.reload();
                                                                                 }}
                                                                                 className="bg-green-600 hover:bg-green-700"
                                                                             >
@@ -140,8 +151,19 @@ export const ParticipantsModal = ({
                                                                                 size="sm"
                                                                                 variant="destructive"
                                                                                 onClick={async () => {
-                                                                                    const { rejectRegistration } = await import('@/lib/actions/registration.actions');
-                                                                                    await rejectRegistration({ eventId, organizerId, userId: item.userId, path: window.location.pathname });
+                                                                                    await fetch('/api/registrations/decide', {
+                                                                                        method: 'POST',
+                                                                                        headers: { 'Content-Type': 'application/json' },
+                                                                                        body: JSON.stringify({
+                                                                                            eventId,
+                                                                                            organizerId,
+                                                                                            userId: item.userId,
+                                                                                            decision: 'reject',
+                                                                                            path: window.location.pathname,
+                                                                                        }),
+                                                                                    });
+                                                                                    // Optionally refresh UI
+                                                                                    window.location.reload();
                                                                                 }}
                                                                             >
                                                                                 Rejeitar

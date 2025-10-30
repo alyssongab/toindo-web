@@ -24,7 +24,6 @@ import { signIn } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { TriangleAlert } from "lucide-react";
-import AuthLayout from "@/components/AuthLayout";
 import Navbar from "@/components/Navbar";
 
 const SignIn = () => {
