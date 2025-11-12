@@ -6,7 +6,7 @@ export default function AboutPage() {
           <h1 className="text-3xl md:text-4xl font-bold text-gray-900">Sobre o TôIndo</h1>
           <p className="mt-3 text-gray-600 leading-relaxed">
             O TôIndo é uma plataforma para criar, organizar e participar de eventos de forma simples. 
-            Você pode publicar eventos públicos, privados ou restritos, gerenciar convites, acompanhar inscrições 
+            Você pode publicar eventos públicos ou privados, gerenciar convites, acompanhar inscrições 
             e compartilhar facilmente com seus amigos ou comunidade.
           </p>
 
@@ -15,7 +15,7 @@ export default function AboutPage() {
               <h2 className="text-lg font-semibold text-gray-900">Principais recursos</h2>
               <ul className="mt-3 list-disc pl-5 text-gray-700 space-y-1">
                 <li>Criação de eventos com data, local e capacidade</li>
-                <li>Visibilidade: Público, Privado e Restrito</li>
+                <li>Visibilidade: Público e Privado</li>
                 <li>Convites com link seguro e validade</li>
                 <li>Inscrições e controle de participantes</li>
                 <li>Mapa e localização com Google Maps</li>

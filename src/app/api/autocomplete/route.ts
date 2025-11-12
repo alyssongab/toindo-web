@@ -2,6 +2,7 @@ import { Client } from "@googlemaps/google-maps-services-js";
 import { NextRequest, NextResponse } from "next/server";
 
 const client = new Client({});
+const DEBUG = process.env.NEXT_PUBLIC_DEBUG_AUTOCOMPLETE === 'true' || process.env.DEBUG_AUTOCOMPLETE === 'true';
 
 export async function GET(request: NextRequest) {
     try {
@@ -9,6 +10,7 @@ export async function GET(request: NextRequest) {
         const input = searchParams.get('input');
 
         if (!input || input.length < 3) {
+            if (DEBUG) console.log('[autocomplete] short input', input);
             return NextResponse.json({ predictions: [] });
         }
 
@@ -20,6 +22,7 @@ export async function GET(request: NextRequest) {
                 components: ["country:br"],
             }
         });
+        if (DEBUG) console.log('[autocomplete] status', response.data.status, 'results', response.data.predictions.length);
 
 
         // Mapear predictions para incluir coordenadas
@@ -34,6 +37,7 @@ export async function GET(request: NextRequest) {
                             fields: ['geometry', 'formatted_address', 'address_components']
                         }
                     });
+                    if (DEBUG) console.log('[autocomplete:details]', prediction.place_id, !!placeDetails.data.result?.geometry?.location);
 
                     return {
                         ...prediction,
@@ -56,10 +60,7 @@ export async function GET(request: NextRequest) {
         return NextResponse.json({
             predictions: predictionsWithCoordinates,
             status: response.data.status,
-            debug: {
-                total_results: response.data.predictions.length,
-                input_used: input
-            }
+            ...(DEBUG ? { debug: { total_results: response.data.predictions.length, input_used: input } } : {})
         });
 
     } catch (error) {

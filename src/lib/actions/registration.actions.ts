@@ -49,7 +49,7 @@ export const toggleRegistration = async ({ eventId, userId, path }: ToggleRegist
         revalidatePath(path);
         return { message: 'Solicitação enviada! Aguarde aprovação do organizador.' };
       } else {
-        // Eventos públicos e restritos: valida capacidade considerando apenas confirmados
+  // Eventos públicos: valida capacidade considerando apenas confirmados
         const currentConfirmed = await Registration.countDocuments({ event: eventId, status: 'confirmed' });
         if (event.capacity && currentConfirmed >= event.capacity) {
           throw new Error('Não há mais vagas para este evento.');

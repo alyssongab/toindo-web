@@ -8,7 +8,7 @@ import { OrganizerEventView } from '@/components/OrganizerEventView';
 import { VisitorEventView } from '@/components/VisitorEventView';
 import InvitePreview from '@/components/InvitePreview';
 import RestrictedNotice from '@/components/RestrictedNotice';
-import { getEventRegistrationsAndInvitations, getInvitationsByEvent, getInvitationByToken } from '@/lib/actions/invitation.actions';
+import { getEventRegistrationsAndInvitations, getInvitationByToken } from '@/lib/actions/invitation.actions';
 
 
 const EventDetailsPage = async ({ params, searchParams }: SearchParamProps) => {
@@ -26,7 +26,7 @@ const EventDetailsPage = async ({ params, searchParams }: SearchParamProps) => {
   const eventPromise = getEventById(id);
   const sessionPromise = getServerSession(authOptions);
   const [eventData, session] = await Promise.all([eventPromise, sessionPromise]);
-  let event = eventData;
+  const event = eventData;
   
   if (!event) {
     notFound();
@@ -46,16 +46,7 @@ const EventDetailsPage = async ({ params, searchParams }: SearchParamProps) => {
             : resolvedSearchParams.page) || '1',
   }) || { data: [], totalPages: 0 };
 
-const invitationsResult = (isEventCreator && userId)
-    ? await getInvitationsByEvent({ eventId: event._id, organizerId: userId })
-    : null;
-  
-  const invitations = invitationsResult?.invitations || [];
-
-  if (invitationsResult?.cleanupPerformed) {
-    event = await getEventById(id);
-    if (!event) notFound();
-  }
+  // Organizer invitations summary card removed from Organizer view; no need to fetch invitations list here
 
     let invitation = null;
     let inviteError = null;
@@ -81,12 +72,12 @@ const invitationsResult = (isEventCreator && userId)
     );
   }
 
-  // Access control for 'Restrito'
+  // Access control for 'Privado': only visible via valid invite or existing registration (unless organizer)
   const visibilityName: string | undefined = (
     (event as { visibility?: { name?: string } } | null | undefined)?.visibility?.name
   );
-  const isRestricted = visibilityName === 'Restrito';
-  if (isRestricted && !isEventCreator) {
+  const isPrivate = visibilityName === 'Privado';
+  if (isPrivate && !isEventCreator) {
     const hasRegistration = !!existingRegistration;
     const hasValidInvite = !!invitation && !inviteError;
     if (!hasRegistration && !hasValidInvite) {
@@ -102,7 +93,6 @@ const invitationsResult = (isEventCreator && userId)
     isEventCreator,
     initialIsJoined,
     relatedEvents,
-    invitations,
     participantsList,
     page: page,
   };

@@ -1,7 +1,7 @@
 'use client';
 
 // Imports
-import React, { useState, useTransition, useEffect, useRef } from 'react';
+import React, { useTransition, useEffect, useRef } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import Image from 'next/image';
@@ -11,10 +11,9 @@ import Collection from '@/components/Collection';
 import { ActionCard } from "@/components/ActionCard";
 import { OrganizerActionCard } from "@/components/OrganizerActionCard";
 import { formatEventStatus, formatOrganizerName, formatFullDateTime } from '@/lib/utils';
-import { MapPin, Ticket, ExternalLink, Crown, CalendarDays, Check, XCircle, Globe, Lock, Shield } from 'lucide-react'; 
+import { MapPin, Ticket, ExternalLink, Crown, CalendarDays, Globe, Lock } from 'lucide-react'; 
 import { IEvent } from '@/models/event';
 import { IInvitation } from '@/models/invitation';
-import { respondToInvitation } from '@/lib/actions/invitation.actions';
 import { toast } from 'sonner';
 import EventMap from '@/components/EventMap';
 
@@ -49,7 +48,7 @@ export const VisitorEventView = ({
   const [isPending, startTransition] = useTransition();
   const pathname = usePathname();
   const router = useRouter();
-  const [invitationStatus, setInvitationStatus] = useState(invitation?.status);
+  // Invite accept/deny flow removed: invite token just grants visibility; user requests participation via ActionCard
 
   const currentPage = searchParams.page; 
 
@@ -61,28 +60,7 @@ export const VisitorEventView = ({
 
   const eventStatus = formatEventStatus(event.startDateTime);
 
-  const handleRespond = (response: 'accepted' | 'denied') => {
-    startTransition(async () => {
-      if (!invitation?.token) return;
-      const result = await respondToInvitation({
-        token: invitation.token,
-        response,
-        path: pathname,
-      });
-
-    if (result.success) {
-        toast.success(result.message);
-        if (response === 'accepted') {
-          setInvitationStatus('accepted');
-        } else {
-          setInvitationStatus('denied');
-        }
-      } else {
-        toast.error(result.message || 'Ocorreu um erro.');
-        router.replace(`/events/${event._id}`);
-      }
-    });
-  };
+  // No respond handler; invitation is used only to allow access
 
    const toastShownRef = useRef(false);
 
@@ -114,15 +92,11 @@ export const VisitorEventView = ({
                       (event as { visibility?: { name?: string } }).visibility?.name
                     );
                     const isPublic = vName === 'Público' || !vName;
-                    const isPrivate = vName === 'Privado';
-                    const isRestricted = vName === 'Restrito';
-                    const Icon = isPublic ? Globe : isPrivate ? Lock : isRestricted ? Shield : Globe;
+                    const Icon = isPublic ? Globe : Lock;
                     const classes = isPublic
                       ? 'bg-emerald-500/15 text-emerald-700 border border-emerald-400/30'
-                      : isPrivate
-                        ? 'bg-amber-500/15 text-amber-700 border border-amber-400/30'
-                        : 'bg-red-600/15 text-red-700 border border-red-400/30';
-                    const label = vName || 'Público';
+                      : 'bg-amber-500/15 text-amber-700 border border-amber-400/30';
+                    const label = isPublic ? 'Público' : 'Privado';
                     return (
                       <div className={`inline-flex w-fit items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold ${classes}`}>
                         <Icon className="h-4 w-4" />
@@ -156,11 +130,11 @@ export const VisitorEventView = ({
                     }
                     target="_blank" 
                     rel="noopener noreferrer" 
-                    className="bg-gray-50 p-4 rounded-lg space-y-2 border border-gray-200 hover:border-blue-500 transition-colors flex flex-col"
+                    className="bg-blue-50 p-4 rounded-lg space-y-2 border-2 border-blue-200 hover:border-blue-400 hover:bg-blue-100 transition-all flex flex-col shadow-sm"
                   >
-                      <MapPin className="h-8 w-8 text-blue-500" />
+                      <MapPin className="h-8 w-8 text-blue-600" />
                       <h4 className="font-bold text-gray-800 flex items-center gap-1.5">Localização <ExternalLink className="h-3 w-3" /></h4>
-                      <p className="text-sm text-gray-600">{event.locationData?.address || event.location || 'Online'}</p>
+                      <p className="text-sm text-gray-700">{event.locationData?.address || event.location || 'Online'}</p>
                   </a>
                   {/* Bloco de Custo */}
                   <div className="bg-gray-50 p-4 rounded-lg space-y-2 border border-gray-200 flex flex-col">
@@ -196,44 +170,17 @@ export const VisitorEventView = ({
               <div className="sticky top-24 space-y-6">
 
 
-                {invitation && invitationStatus === 'pending' ? (
-                  // Se for um CONVIDADO com um convite pendente, mostra o card de convite
-                  <Card className="bg-white border-blue-500 rounded-2xl shadow-lg">
-                    <CardHeader>
-                      <CardTitle className="text-lg text-gray-800">Você foi convidado(a)!</CardTitle>
-                    </CardHeader>
-                    <CardContent className="flex flex-col gap-4">
-                      <p className="text-sm text-gray-600">
-                        {formatOrganizerName(invitation.event.organizer.name)} te convidou para este evento.
-                      </p>
-                      <div className="flex flex-col gap-3">
-                        <Button onClick={() => handleRespond('accepted')} disabled={isPending} className="bg-green-600 hover:bg-green-700">
-                          {isPending ? 'Processando...' : 'Aceitar Convite'}
-                        </Button>
-                        <Button onClick={() => handleRespond('denied')} disabled={isPending} variant="destructive">
-                          Recusar
-                        </Button>
-                      </div>
-                    </CardContent>
-                  </Card>
+                {isEventCreator ? (
+                  <OrganizerActionCard event={event} />
                 ) : (
-                  // Se for a VISÃO NORMAL (usuário logado, visitante comum, ou convite já respondido)
-                  <>
-                    {invitationStatus === 'accepted' ? (
-                      <div className="flex items-center justify-center gap-2 p-4 rounded-xl bg-green-50 border border-green-300 text-green-700 font-bold">
-                        <Check className="h-5 w-5" />
-                        <span>Convite Aceito!</span>
-                      </div>
-                    ) : invitationStatus === 'denied' ? (
-                      <div className="flex items-center justify-center gap-2 p-4 rounded-xl bg-red-50 border border-red-300 text-red-700 font-bold">
-                        <XCircle className="h-5 w-5" />
-                        <span>Convite Recusado</span>
-                      </div>
-                    ) : (
-                      isEventCreator ? ( <OrganizerActionCard event={event} /> ) 
-                      : ( userId && <ActionCard event={event} userId={userId} initialIsJoined={initialIsJoined} registrationStatus={initialRegistrationStatus} /> )
-                    )}
-                </>
+                  userId && (
+                    <ActionCard 
+                      event={event} 
+                      userId={userId} 
+                      initialIsJoined={initialIsJoined} 
+                      registrationStatus={initialRegistrationStatus} 
+                    />
+                  )
                 )}
 
 

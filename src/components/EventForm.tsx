@@ -55,11 +55,6 @@ type EventFormProps = {
 }
 
 export default function EventForm({ userId, type, event, eventId, categories }: EventFormProps) {
-
-  // Mensagem para testar se o formulário está se desmontando
-  useEffect(() => {
-    console.log(`%c!!! FORMULÁRIO MONTOU EM MODO: ${type.toUpperCase()} !!!`, "color: blue; font-size: 16px;");
-  }, [type]);
   
   const [currentStep, setCurrentStep] = useState(1)
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -317,9 +312,6 @@ const handleSubmitFinal = async () => {
 
   setIsSubmitting(false);
 };
-
-  // Mensagem que visualiza a construção do objeto no console
-  console.log("Valores atuais do formulário:", watchedValues);
 
   const renderStepContent = () => {
     switch (currentStep) {
@@ -620,12 +612,8 @@ case 4:
                 classes: 'bg-emerald-50 text-emerald-800 border-emerald-200'
               },
               'Privado': {
-                text: 'Seu evento aparece para todos, mas a participação requer aprovação do organizador.',
+                text: 'Seu evento não aparece publicamente. Somente quem recebe o link-convite pode ver os detalhes e solicitar participação.',
                 classes: 'bg-amber-50 text-amber-800 border-amber-200'
-              },
-              'Restrito': {
-                text: 'Somente pessoas convidadas conseguem ver e acessar este evento.',
-                classes: 'bg-red-50 text-red-800 border-red-200'
               },
             };
 
@@ -639,9 +627,9 @@ case 4:
                       type="single"
                       value={selected}
                       onValueChange={(val) => field.onChange(val || 'Público')}
-                      className="grid grid-cols-3 gap-2"
+                      className="grid grid-cols-2 gap-2"
                     >
-                      {['Público','Privado','Restrito'].map((opt) => (
+                      {['Público','Privado'].map((opt) => (
                         <ToggleGroupItem
                           key={opt}
                           value={opt}

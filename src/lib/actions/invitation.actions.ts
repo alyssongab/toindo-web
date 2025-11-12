@@ -47,16 +47,10 @@ export async function createInvitation({ eventId, organizerId, path }: CreateInv
       throw new Error('Não é possível criar convites para eventos que já aconteceram.');
     }
 
-    // Verifica se ainda há vagas, contando inscrições E convites pendentes
+    // Verifica vagas considerando apenas inscrições confirmadas
     const registrationCount = await Registration.countDocuments({ event: eventId });
-    const pendingInvitationCount = await Invitation.countDocuments({ 
-      event: eventId, 
-      status: 'pending' 
-    });
-    const occupiedSpots = registrationCount + pendingInvitationCount;
-
-    if (occupiedSpots >= event.capacity) {
-      throw new Error('O evento já atingiu a capacidade máxima de inscrições e convites.');
+    if (event.capacity > 0 && registrationCount >= event.capacity) {
+      throw new Error('O evento já atingiu a capacidade máxima de inscrições.');
     }
 
     // Lógica da data de expiração
@@ -230,28 +224,19 @@ export async function respondToInvitation({ token, response, path }: RespondToIn
       const event = await Event.findById(invitation.event);
       if (!event) throw new Error('O evento associado não foi encontrado.');
       
-      // A contagem de "vagas ocupadas" real
+      // Capacidade baseada apenas em inscrições confirmadas
       const registrationCount = await Registration.countDocuments({ event: invitation.event });
-      const acceptedInvitationCount = await Invitation.countDocuments({ event: invitation.event, status: 'accepted' });
-      const pendingInvitationCount = await Invitation.countDocuments({ event: invitation.event, status: 'pending' });
-      
-      // O total de vagas já comprometidas (sem contar este convite, que ainda é pendente)
-      const occupiedSpots = registrationCount + acceptedInvitationCount + (pendingInvitationCount - 1);
-
-      if (event.capacity > 0 && occupiedSpots >= event.capacity) {
+      if (event.capacity > 0 && registrationCount >= event.capacity) {
         throw new Error('Infelizmente, as vagas para este evento se esgotaram.');
       }
       
       // ATUALIZA o status do convite
       await Invitation.findByIdAndUpdate(invitation._id, { status: 'accepted' });
       
-      // CRIA a inscrição (Registration) vinculada ao usuário logado
+      // NÃO cria mais inscrição automática ao aceitar convite: mantém convite aceito
       const userId = session?.user?.id;
       if (!userId) throw new Error('É necessário estar logado para aceitar um convite.');
-      const existing = await Registration.findOne({ event: invitation.event, user: userId });
-      if (!existing) {
-        await Registration.create({ event: invitation.event, user: userId });
-      }
+      // Organizer will later approve a participation request separately; no auto-registration here.
 
     } else { // Se a resposta for 'denied'
       // Apenas atualiza o status, liberando a vaga
@@ -271,13 +256,15 @@ export async function getEventRegistrationsAndInvitations(eventId: string) {
   try {
     await connectToDatabase();
 
-    // 1. Busca as inscrições confirmadas (usuários e convidados que aceitaram)
-    const registrations = await Registration.find({ event: eventId })
+  // 1. Busca as inscrições confirmadas (apenas usuários já aprovados)
+  const registrations = await Registration.find({ event: eventId })
       .populate({ path: 'user', select: '_id name email' })
       .lean();
 
-    // 2. Busca os convites que ainda estão pendentes
+    // 2. Busca convites pendentes e aceitos como itens separadamente
     const pendingInvitations = await Invitation.find({ event: eventId, status: 'pending' })
+      .lean();
+    const acceptedInvitations = await Invitation.find({ event: eventId, status: 'accepted' })
       .lean();
 
     // 3. Mapeia as inscrições confirmadas para um formato padrão
@@ -314,8 +301,15 @@ export async function getEventRegistrationsAndInvitations(eventId: string) {
       kind: 'invitation' as const,
     }));
 
+    const acceptedGuests = acceptedInvitations.map(inv => ({
+      _id: String(inv._id),
+      name: 'Convite aceito (aguarda aprovação)',
+      status: 'pending' as const,
+      kind: 'invitation' as const,
+    }));
+
     // 5. Retorna as duas listas juntas
-  return JSON.parse(JSON.stringify([...confirmedParticipants, ...pendingGuests]));
+  return JSON.parse(JSON.stringify([...confirmedParticipants, ...pendingGuests, ...acceptedGuests]));
 
   } catch (error) {
     handleError(error);

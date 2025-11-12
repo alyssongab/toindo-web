@@ -20,6 +20,7 @@ export default function EventMap({
 }: EventMapProps) {
   const isValid = !!(coordinates && !(coordinates.lat === 0 && coordinates.lng === 0));
   const [mapsScriptLoaded, setMapsScriptLoaded] = useState(false);
+  const [debugInfo, setDebugInfo] = useState<{ initAttempts: number; lastCenter?: { lat: number; lng: number } } | null>(null);
 
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapInstanceRef = useRef<google.maps.Map | null>(null);
@@ -53,8 +54,14 @@ export default function EventMap({
         (options).mapId = MAP_ID;
       }
       mapInstanceRef.current = new google.maps.Map(mapContainerRef.current, options);
+      if (process.env.NEXT_PUBLIC_DEBUG_MAP === 'true') {
+        setDebugInfo((prev) => ({ initAttempts: (prev?.initAttempts || 0) + 1, lastCenter: center }));
+      }
     } else {
       mapInstanceRef.current?.setCenter(center);
+      if (process.env.NEXT_PUBLIC_DEBUG_MAP === 'true') {
+        setDebugInfo((prev) => ({ initAttempts: (prev?.initAttempts || 0), lastCenter: center }));
+      }
     }
 
     if (!markerRef.current) {
@@ -83,6 +90,15 @@ export default function EventMap({
         style={{ width: "100%", height }}
         className="rounded-2xl border overflow-hidden"
       />
+      {process.env.NEXT_PUBLIC_DEBUG_MAP === 'true' && debugInfo && (
+        <div className="mt-2 text-[10px] bg-gray-900 text-gray-100 rounded p-2 space-y-1">
+          <div>initAttempts: {debugInfo.initAttempts}</div>
+          {debugInfo.lastCenter && (
+            <div>center: {debugInfo.lastCenter.lat.toFixed(6)}, {debugInfo.lastCenter.lng.toFixed(6)}</div>
+          )}
+          <div>scriptLoaded: {String(mapsScriptLoaded)}</div>
+        </div>
+      )}
     </div>
   );
 }

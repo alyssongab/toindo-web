@@ -1,6 +1,6 @@
-"use client"
+"use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, useCallback } from "react";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { MapPinIcon } from "lucide-react";
@@ -45,14 +45,24 @@ export default function AutocompleteInput({
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const isSelectingRef = useRef(false);
+  const abortControllerRef = useRef<AbortController | null>(null);
+  const lastSelectedValueRef = useRef<string>("");
 
-  // Keep external value in sync if it changes from outside
+  // Sync external value to input only when not actively selecting
   useEffect(() => {
-    const next = value?.address || "";
-    if (next !== input) setInput(next);
-  }, [value?.address, input]);
+    if (isSelectingRef.current) return;
+    
+    const next = (value?.formattedAddress || value?.address || "").toString();
+    
+    // Only update if it's different from what we just selected
+    if (next && next !== lastSelectedValueRef.current) {
+      setInput(next);
+      lastSelectedValueRef.current = next;
+    }
+  }, [value?.address, value?.formattedAddress]);
 
-  // Debounced fetch to our backend
+  // Debounced autocomplete fetch
   useEffect(() => {
     if (disabled) return;
     if (!input || input.trim().length < 3) {
@@ -61,7 +71,14 @@ export default function AutocompleteInput({
       return;
     }
 
+    // Cancel any existing request
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+    }
+
     const ctrl = new AbortController();
+    abortControllerRef.current = ctrl;
+
     const t = setTimeout(async () => {
       setLoading(true);
       try {
@@ -70,10 +87,11 @@ export default function AutocompleteInput({
           { signal: ctrl.signal }
         );
         const data: AutocompleteResponse = await res.json();
-        setSuggestions(data.predictions || []);
-        setOpen((data.predictions || []).length > 0);
+        const preds = data.predictions || [];
+        setSuggestions(preds);
+        setOpen(preds.length > 0);
       } catch (e) {
-        if (e instanceof DOMException && e.name === 'AbortError') return;
+        if (e instanceof DOMException && e.name === "AbortError") return;
         console.error("Erro ao buscar sugestões:", e);
       } finally {
         setLoading(false);
@@ -86,13 +104,11 @@ export default function AutocompleteInput({
     };
   }, [input, disabled]);
 
-  // Click outside to close
+  // Close popover on outside click
   useEffect(() => {
     function onDocClick(ev: MouseEvent) {
       if (!containerRef.current) return;
-      if (!containerRef.current.contains(ev.target as Node)) {
-        setOpen(false);
-      }
+      if (!containerRef.current.contains(ev.target as Node)) setOpen(false);
     }
     document.addEventListener("mousedown", onDocClick);
     return () => document.removeEventListener("mousedown", onDocClick);
@@ -101,7 +117,6 @@ export default function AutocompleteInput({
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const v = e.target.value;
     setInput(v);
-    // Enquanto digita, mantenha um objeto simples para validar o step
     if (v && v.trim().length > 0) {
       onChange({ address: v, formattedAddress: v });
     } else {
@@ -109,21 +124,55 @@ export default function AutocompleteInput({
     }
   };
 
-  const buildLocationData = (p: Prediction): LocationData => {
-    return {
-      address: p.structured_formatting?.main_text || p.description || "",
-      placeId: p.place_id,
-      coordinates: p.coordinates,
-      formattedAddress: p.formattedAddress || p.description,
-      addressComponents: {},
-    };
-  };
+  const buildLocationData = useCallback((p: Prediction): LocationData => ({
+    address: p.structured_formatting?.main_text || p.description || "",
+    placeId: p.place_id,
+    coordinates: p.coordinates,
+    formattedAddress: p.formattedAddress || p.description,
+    addressComponents: {},
+  }), []);
 
-  const handleSelect = (p: Prediction) => {
-    setInput(p.description);
+  const handleSelect = useCallback(async (p: Prediction) => {
+    // Prevent double-clicks in React Strict Mode
+    if (isSelectingRef.current) return;
+    isSelectingRef.current = true;
+    
+    // Close popover immediately to prevent interaction issues
     setOpen(false);
-    onChange(buildLocationData(p));
-  };
+    setSuggestions([]);
+    
+    let loc = buildLocationData(p);
+    const needsResolve = !loc.coordinates || (loc.coordinates.lat === 0 && loc.coordinates.lng === 0);
+    
+    if (needsResolve && p.place_id) {
+      try {
+        const res = await fetch(`/api/place-details?place_id=${encodeURIComponent(p.place_id)}`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data?.coordinates) {
+            loc = {
+              ...loc,
+              coordinates: data.coordinates,
+              formattedAddress: data.formattedAddress || loc.formattedAddress,
+            };
+          }
+        }
+      } catch (e) {
+        console.warn("Falha ao resolver detalhes do lugar", e);
+      }
+    }
+    
+    // Update display text and form value
+    const displayText = loc.formattedAddress || p.description;
+    lastSelectedValueRef.current = displayText;
+    setInput(displayText);
+    onChange(loc);
+    
+    // Reset selection flag after a brief delay
+    setTimeout(() => {
+      isSelectingRef.current = false;
+    }, 150);
+  }, [buildLocationData, onChange]);
 
   return (
     <div className="relative w-full" ref={containerRef}>
@@ -145,39 +194,43 @@ export default function AutocompleteInput({
             />
           </div>
         </PopoverTrigger>
-        <PopoverContent
-          align="start"
-          side="bottom"
-          className="p-0 w-[var(--radix-popover-trigger-width)] z-50"
-        >
-          <div className="max-h-64 overflow-auto">
-            {loading && (
-              <div className="px-3 py-2 text-sm text-gray-500">Buscando…</div>
-            )}
-            {!loading && suggestions.length === 0 && (
-              <div className="px-3 py-2 text-sm text-gray-500">Sem resultados</div>
-            )}
-            {!loading &&
-              suggestions.map((s) => (
-                <button
-                  key={s.place_id}
-                  type="button"
-                  onClick={() => handleSelect(s)}
-                  className="w-full text-left px-3 py-2 hover:bg-slate-100"
-                >
-                  <div className="text-sm font-medium">
-                    {s.structured_formatting?.main_text || s.description}
-                  </div>
-                  {s.structured_formatting?.secondary_text && (
-                    <div className="text-xs text-gray-600">
-                      {s.structured_formatting.secondary_text}
+        {open && (
+          <PopoverContent
+            align="start"
+            side="bottom"
+            className="p-0 w-[var(--radix-popover-trigger-width)] z-50"
+            onOpenAutoFocus={(e) => e.preventDefault()}
+          >
+            <div className="max-h-64 overflow-auto">
+              {loading && (
+                <div className="px-3 py-2 text-sm text-gray-500">Buscando…</div>
+              )}
+              {!loading &&
+                suggestions.map((s) => (
+                  <button
+                    key={s.place_id}
+                    type="button"
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      handleSelect(s);
+                    }}
+                    className="w-full text-left px-3 py-2 hover:bg-slate-100"
+                  >
+                    <div className="text-sm font-medium">
+                      {s.structured_formatting?.main_text || s.description}
                     </div>
-                  )}
-                </button>
-              ))}
-          </div>
-        </PopoverContent>
+                    {s.structured_formatting?.secondary_text && (
+                      <div className="text-xs text-gray-600">
+                        {s.structured_formatting.secondary_text}
+                      </div>
+                    )}
+                  </button>
+                ))}
+            </div>
+          </PopoverContent>
+        )}
       </Popover>
     </div>
   );
 }
+ 

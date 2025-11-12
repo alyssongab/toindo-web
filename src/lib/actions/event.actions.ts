@@ -49,7 +49,7 @@ export async function createEvent({ userId, event, path }: CreateEventParams) {
       if (!pub) pub = await Visibility.create({ name: 'Público' });
       return pub._id.toString();
     };
-    const knownNames = new Set(['Público', 'Privado', 'Restrito']);
+  const knownNames = new Set(['Público', 'Privado']);
 
     if (visibilityId && typeof visibilityId === 'string' && visibilityId.length > 0) {
       if (/^[a-fA-F0-9]{24}$/.test(visibilityId)) {
@@ -93,7 +93,7 @@ export async function updateEvent({ userId, event, path }: UpdateEventParams) {
         if (!pub) pub = await Visibility.create({ name: 'Público' });
         return pub._id.toString();
       };
-      const knownNames = new Set(['Público', 'Privado', 'Restrito']);
+  const knownNames = new Set(['Público', 'Privado']);
       if (visibilityId && typeof visibilityId === 'string' && visibilityId.length > 0) {
         if (/^[a-fA-F0-9]{24}$/.test(visibilityId)) {
           // Keep as id-like string
@@ -160,11 +160,7 @@ export async function getEventById(eventId: string) {
     }
 
   const registrationCount = await Registration.countDocuments({ event: event._id, status: 'confirmed' });
-    const pendingInvitationCount = await Invitation.countDocuments({ 
-      event: event._id, 
-      status: 'pending' 
-    });
-    const participantCount = registrationCount + pendingInvitationCount;
+    const participantCount = registrationCount;
     
     const eventObject = JSON.parse(JSON.stringify(event));
 
@@ -182,11 +178,11 @@ export async function getAllEvents({ query, limit = 6, page, category }: GetAllE
 
     const titleCondition = query ? { title: { $regex: query, $options: 'i' } } : {}
     const categoryCondition = category ? await getCategoryByName(category) : null
-  // Exclude 'Restrito' events from public listings
-  const restrito = await Visibility.findOne({ name: 'Restrito' });
-    const excludeRestricted = restrito ? { visibility: { $ne: restrito._id } } : {};
+    // Show only 'Público' events in public listings (explore)
+    const publico = await Visibility.findOne({ name: 'Público' });
+    const onlyPublic = publico ? { visibility: publico._id } : {};
     const conditions = {
-      $and: [titleCondition, categoryCondition ? { category: categoryCondition._id } : {}, excludeRestricted],
+      $and: [titleCondition, categoryCondition ? { category: categoryCondition._id } : {}, onlyPublic],
     }
     const skipAmount = (Number(page) - 1) * limit
     const eventsQuery = Event.find(conditions)
@@ -198,11 +194,7 @@ export async function getAllEvents({ query, limit = 6, page, category }: GetAllE
 
   const eventsWithCount = await Promise.all(events.map(async (event: IEvent) => {
   const registrationCount = await Registration.countDocuments({ event: event._id, status: 'confirmed' });
-    const pendingInvitationCount = await Invitation.countDocuments({ 
-      event: event._id, 
-      status: 'pending' 
-    });
-    const participantCount = registrationCount + pendingInvitationCount;
+      const participantCount = registrationCount;
       return { ...event.toObject(), participantCount };
     }));
 
@@ -226,8 +218,11 @@ export async function getRelatedEventsByCategory({
   try {
     await connectToDatabase();
 
-    const skipAmount = (Number(page) - 1) * limit;
-    const conditions = { $and: [{ category: categoryId }, { _id: { $ne: eventId } }] };
+  const skipAmount = (Number(page) - 1) * limit;
+  // Only suggest public events as related
+  const publico = await Visibility.findOne({ name: 'Público' });
+  const visibilityCondition = publico ? { visibility: publico._id } : {};
+  const conditions = { $and: [{ category: categoryId }, { _id: { $ne: eventId } }, visibilityCondition] };
 
 
     const eventsQuery = Event.find(conditions)
@@ -245,12 +240,8 @@ export async function getRelatedEventsByCategory({
 
     const eventsWithParticipantCount = await Promise.all(
       populatedEvents.map(async (event) => {
-  const registrationCount = await Registration.countDocuments({ event: event._id, status: 'confirmed' });
-        const pendingInvitationCount = await Invitation.countDocuments({ 
-          event: event._id, 
-          status: 'pending' 
-        });
-        const participantCount = registrationCount + pendingInvitationCount;
+        const registrationCount = await Registration.countDocuments({ event: event._id, status: 'confirmed' });
+        const participantCount = registrationCount;
         return { ...event, participantCount };
       })
     );
@@ -280,12 +271,8 @@ export async function getEventsByUser({ userId, limit = 6, page = 1 }: GetEvents
     const eventsCount = await Event.countDocuments(conditions)
 
   const eventsWithCount = await Promise.all(events.map(async (event: IEvent) => {
-  const registrationCount = await Registration.countDocuments({ event: event._id, status: 'confirmed' });
-    const pendingInvitationCount = await Invitation.countDocuments({ 
-      event: event._id, 
-      status: 'pending' 
-    });
-    const participantCount = registrationCount + pendingInvitationCount;
+      const registrationCount = await Registration.countDocuments({ event: event._id, status: 'confirmed' });
+      const participantCount = registrationCount;
       return { ...event.toObject(), participantCount };
     }));
 
@@ -313,12 +300,8 @@ export async function getRegisteredEvents({ userId, limit = 6, page = 1 }: GetRe
     const eventsCount = await Event.countDocuments(conditions)
 
   const eventsWithCount = await Promise.all(events.map(async (event: IEvent) => {
-  const registrationCount = await Registration.countDocuments({ event: event._id, status: 'confirmed' });
-    const pendingInvitationCount = await Invitation.countDocuments({ 
-      event: event._id, 
-      status: 'pending' 
-    });
-    const participantCount = registrationCount + pendingInvitationCount;
+      const registrationCount = await Registration.countDocuments({ event: event._id, status: 'confirmed' });
+      const participantCount = registrationCount;
       return { ...event.toObject(), participantCount };
     }));
 

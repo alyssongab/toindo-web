@@ -6,7 +6,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import React, { useState, useTransition } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Edit, CalendarDays, MapPin, Crown, Users, LayoutGrid, Globe, Lock, Shield } from 'lucide-react'
+import { Edit, CalendarDays, MapPin, Crown, Users, LayoutGrid, Globe, Lock } from 'lucide-react'
 import { Progress } from './ui/progress' 
 import { usePathname } from 'next/navigation'
 import { deleteRegistration } from '@/lib/actions/registration.actions'
@@ -101,14 +101,11 @@ const Card = ({ event, collectionType = 'All_Events', userId }: CardProps) => {
           );
           const isPublic = vName === 'Público' || !vName;
           const isPrivate = vName === 'Privado';
-          const isRestricted = vName === 'Restrito';
-          const Icon = isPublic ? Globe : isPrivate ? Lock : isRestricted ? Shield : Globe;
+          const Icon = isPublic ? Globe : Lock;
           const classes = isPublic
             ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-400/30'
-            : isPrivate
-              ? 'bg-amber-500/15 text-amber-300 border border-amber-400/30'
-              : 'bg-red-600/15 text-red-300 border border-red-400/30';
-          const label = vName || 'Público';
+            : 'bg-amber-500/15 text-amber-300 border border-amber-400/30';
+          const label = isPublic ? 'Público' : 'Privado';
           return (
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
               <Link href={`/events/${event._id}`}>

@@ -6,13 +6,11 @@ import { ActionCard } from "@/components/ActionCard";
 import { OrganizerActionCard } from "@/components/OrganizerActionCard";
 import { formatEventStatus, formatOrganizerName, formatFullDateTime } from '@/lib/utils';
 import Image from 'next/image';
-import { MapPin, Ticket, ExternalLink, Crown, CalendarDays, Globe, Lock, Shield  } from 'lucide-react'; 
+import { MapPin, Ticket, ExternalLink, Crown, CalendarDays, Globe, Lock } from 'lucide-react'; 
 
 // Tipos necessários
 import { IEvent } from '@/models/event';
 import { ParticipantsModal } from './ParticipantsModal';
-import { IInvitation } from '@/models/invitation';
-import { InvitationsModal } from './InvitationsModal';
 import EventMap from '@/components/EventMap';
 
 type UnifiedParticipant = { _id: string; name: string; status: 'confirmed' | 'pending'; kind?: 'registration' | 'invitation'; userId?: string };
@@ -27,7 +25,6 @@ type OrganizerEventViewProps = {
   isEventCreator: boolean;
   initialIsJoined: boolean;
   relatedEvents: { data: IEvent[], totalPages: number };
-  invitations: IInvitation[];
   participantsList: UnifiedParticipant[];
   page: string; 
 }
@@ -38,7 +35,6 @@ export const OrganizerEventView = ({
   isEventCreator,
   initialIsJoined,
   relatedEvents,
-  invitations,
   participantsList,
   page
 }: OrganizerEventViewProps) => {
@@ -72,15 +68,11 @@ export const OrganizerEventView = ({
                       (event as { visibility?: { name?: string } }).visibility?.name
                     );
                     const isPublic = vName === 'Público' || !vName;
-                    const isPrivate = vName === 'Privado';
-                    const isRestricted = vName === 'Restrito';
-                    const Icon = isPublic ? Globe : isPrivate ? Lock : isRestricted ? Shield : Globe;
+                    const Icon = isPublic ? Globe : Lock;
                     const classes = isPublic
                       ? 'bg-emerald-500/15 text-emerald-700 border border-emerald-400/30'
-                      : isPrivate
-                        ? 'bg-amber-500/15 text-amber-700 border border-amber-400/30'
-                        : 'bg-red-600/15 text-red-700 border border-red-400/30';
-                    const label = vName || 'Público';
+                      : 'bg-amber-500/15 text-amber-700 border border-amber-400/30';
+                    const label = isPublic ? 'Público' : 'Privado';
                     return (
                       <div className={`inline-flex w-fit items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold ${classes}`}>
                         <Icon className="h-4 w-4" />
@@ -176,19 +168,15 @@ export const OrganizerEventView = ({
                 )}
 
                 {hasCapacity && (
-          <ParticipantsModal
+                <ParticipantsModal
                       eventId={event._id}
                       title={event.title}
                       participantCount={participantCount}
                       attendancePercentage={attendancePercentage}
                       capacity={capacity}
-            participantsList={participantsList}
-            organizerId={userId}
+                      participantsList={participantsList}
+                      organizerId={userId}
                   />
-                )}
-
-                 {isEventCreator && userId && (
-                 <InvitationsModal eventId={event._id} invitations={invitations} />
                 )}
 
               </div>
